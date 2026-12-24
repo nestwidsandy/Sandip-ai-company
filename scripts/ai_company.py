@@ -24,7 +24,7 @@ PAGE_MAP = {
 }
 
 
-def gemini_request(key, path, payload=None, timeout=120):
+def gemini_request(key, path, payload=None, timeout=45):
     separator = "&" if "?" in path else "?"
     url = f"{API_ROOT}/{path}{separator}key={urllib.parse.quote(key, safe='')}"
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -41,6 +41,8 @@ def gemini_request(key, path, payload=None, timeout=120):
         raise RuntimeError("Gemini API request was rejected.") from None
     except urllib.error.URLError:
         raise RuntimeError("Gemini API could not be reached.") from None
+    except TimeoutError:
+        raise RuntimeError("Gemini API read timed out.") from None
 
 
 def discover_text_models(key):
@@ -307,7 +309,17 @@ def main():
             out = Path(directory)
             out.mkdir(parents=True, exist_ok=True)
             prompt = prompts_for_run(now)[page_key]
-            model, text = generate_text(key, prompt)
+            try:
+                model, text = generate_text(key, prompt)
+            except RuntimeError as error:
+                status[page_key] = {
+                    "text_model": "none",
+                    "description": "not-generated",
+                    "poster": "not-generated",
+                    "voice": "not-generated",
+                    "reason": str(error),
+                }
+                continue
             heading = extract_heading(text, brand)
             description = out / f"{page_key}-{stamp}-description.md"
             description.write_text(text.rstrip() + "\n", encoding="utf-8")
