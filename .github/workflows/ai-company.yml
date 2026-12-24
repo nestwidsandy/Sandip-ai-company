@@ -1,34 +1,46 @@
 name: Sandip AI Company
 on:
   schedule:
-    - cron: "0 4 * * *"
-    - cron: "30 6 * * *"
-    - cron: "0 9 * * *"
-    - cron: "30 11 * * *"
-    - cron: "0 13 * * *"
-    - cron: "0 17 * * *"
-    #
-
-
-    #
-    #
+    - cron: "0 */3 * * *"
   workflow_dispatch:
     inputs:
       part:
         description: "Part"
         type: choice
         default: sachhi-kahaniyan
-        options: [sachhi-kahaniyan, story-with-priyanka, nestwidsandy-real-estate, google-versions, supreme-properties, linkedin, comment-drafts]
+        options: [sachhi-kahaniyan, story-with-priyanka, nestwidsandy-real-estate, google-versions, supreme-properties, linkedin, comment-drafts, facebook-christmas]
+  pull_request:
+concurrency:
+  group: facebook-page-publishing
+  cancel-in-progress: false
 permissions:
-  contents: write
+  contents: read
 jobs:
-  content:
+  checks:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Facebook publisher tests
+        run: |
+          python3 -m py_compile scripts/facebook_publish.py
+          python3 -m unittest discover -s tests -p 'test_facebook_publish.py'
+  content:
+    if: github.event_name != 'pull_request' && inputs.part != 'facebook-christmas'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Content banao
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SACHHI_FB_PAGE_ID: ${{ secrets.SACHHI_FB_PAGE_ID }}
+          SACHHI_FB_PAGE_TOKEN: ${{ secrets.SACHHI_FB_PAGE_TOKEN }}
+          PRIYANKA_FB_PAGE_ID: ${{ secrets.PRIYANKA_FB_PAGE_ID }}
+          PRIYANKA_FB_PAGE_TOKEN: ${{ secrets.PRIYANKA_FB_PAGE_TOKEN }}
+          SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
+          SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
           SCHEDULE: ${{ github.event.schedule }}
           PART: ${{ inputs.part }}
         run: |
@@ -36,7 +48,10 @@ jobs:
           
           pip install -q edge-tts
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-lohit-deva > /dev/null
-          case  $SCHEDULE  in  0*12*|30*12*)PARTS='sachhi-*  story-*  nestwidsandy-*  google-*  supreme-*  linkedin';;*)PARTS=${PART:-scheduled};;esac;for  PART  in  $PARTS;do  case  $PART  in  scheduled)unset  PART;;esac;export  PART
+          if [ -n "$SCHEDULE" ]; then PARTS='sachhi-kahaniyan story-with-priyanka supreme-properties'; else PARTS=${PART:-scheduled}; fi
+          for PART in $PARTS; do
+          if [ "$PART" = "scheduled" ]; then unset PART; fi
+          export PART
           python3 - <<'PY'
           import glob,json,math,os,struct,subprocess,textwrap,urllib.request,wave
           from datetime import datetime,timezone,timedelta
@@ -103,13 +118,50 @@ jobs:
           for f in files:
            size=(out/f).stat().st_size;print('File',f,size)
            if size==0: raise SystemExit('Empty file '+f)
+          if os.environ.get('SCHEDULE') and part in ('sachhi-kahaniyan','story-with-priyanka','supreme-properties'):
+           subprocess.run(['python3','scripts/facebook_publish.py','--page',part,'--image',str(out/f'{stem}-poster.png'),'--caption-file',str(desc)],check=True)
           PY
           done
+      - name: Publish pending Christmas poster
+        if: github.event_name == 'schedule'
+        env:
+          SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
+          SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
+        run: |
+          python3 scripts/facebook_publish.py \
+            --page supreme-properties \
+            --image output/christmas/supreme-properties-merry-christmas.png \
+            --caption-file output/christmas/caption.txt \
+            --once-marker output/christmas/facebook-post-id.txt
       - name: Save karo
         run: |
           git config user.name "Sandip AI Company"
           git config user.email "ai@local"
           git add output/
           git commit -m "Nayi kahani" || echo "Kuch naya nahi"
+          git push
+  christmas:
+    if: github.event_name == 'workflow_dispatch' && inputs.part == 'facebook-christmas'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish Christmas poster
+        env:
+          SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
+          SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
+        run: |
+          python3 scripts/facebook_publish.py \
+            --page supreme-properties \
+            --image output/christmas/supreme-properties-merry-christmas.png \
+            --caption-file output/christmas/caption.txt \
+            --once-marker output/christmas/facebook-post-id.txt
+      - name: Save Facebook post proof
+        run: |
+          git config user.name "Sandip AI Company"
+          git config user.email "ai@local"
+          git add -A output/christmas/
+          git commit -m "Record Christmas Facebook post" || echo "No new post proof"
           git push
 
