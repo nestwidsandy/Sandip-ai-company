@@ -55,7 +55,7 @@ jobs:
           'supreme-properties':('Supreme Properties','हिंदी Supreme Properties रियल एस्टेट पोस्ट 200-300 शब्द, घर प्लॉट सुझाव, कोई झूठा दावा या कीमत नहीं। पहली पंक्ति Supreme Properties, शीर्षक, फायदे, टिप्पणी प्रश्न, 20 हैशटैग।'),
           'linkedin':('LinkedIn Draft','LinkedIn पेशेवर पोस्ट ड्राफ्ट हिंदी 150-250 शब्द, रियल एस्टेट सीख, सिर्फ ड्राफ्ट। पहली पंक्ति LinkedIn Draft, शीर्षक, पोस्ट, 8 हैशटैग।'),
           'comment-drafts':('Comment Draft','एक छोटा दोस्ताना हिंदी टिप्पणी ड्राफ्ट 40-80 शब्द, कहानी पोस्ट के लिए, सिर्फ ड्राफ्ट। पहली पंक्ति Comment Draft, फिर टिप्पणी।')}
-          page,prompt=cfg[part];prompt+=' पूरा कंटेंट देवनागरी हिंदी लिपि में लिखो, रोमन हिंग्लिश बिल्कुल नहीं, इमोजी नहीं, मार्कडाउन स्टार नहीं। हर पंक्ति के बाद खाली पंक्ति।';print('Part',part)
+          page,prompt=cfg[part];prompt+=' पूरा कंटेंट देवनागरी हिंदी लिपि में लिखो, रोमन हिंग्लिश बिल्कुल नहीं, इमोजी नहीं, मार्कडाउन स्टार नहीं। हर पंक्ति के बाद खाली पंक्ति।';print('Part',part);prompt+=' Google Search real estate news verified source poster hook ready-post @sachikahaniyaofficial @storywithpriyanka YouTube LinkedIn Google'
           key=os.environ['GEMINI_API_KEY'];base='https://generativelanguage.googleapis.com/v1beta'
           def call(u,p=None):
            r=urllib.request.Request(u,data=json.dumps(p).encode() if p else None,headers={'Content-Type':'application/json'})
@@ -65,7 +65,7 @@ jobs:
           text=None
           for m in ms:
            try:
-            r=call(f'{base}/{m}:generateContent?key={key}',{'contents':[{'parts':[{'text':prompt}]}],'generationConfig':{'temperature':0.9,'maxOutputTokens':3072}})
+            r=call(f'{base}/{m}:generateContent?key={key}',{'contents':[{'parts':[{'text':prompt}]}],'tools':[{'google_search':{}}],'generationConfig':{'temperature':0.9,'maxOutputTokens':3072}})
             text=''.join(p.get('text','') for p in r['candidates'][0]['content']['parts']).strip()
             if text: print('Model',m);break
            except Exception as e: print('Fail',m,e)
