@@ -2,6 +2,16 @@
 
 These are repository operating requirements, not credentials or permission to bypass platform rules.
 
+## Permanent operating command
+
+- The canonical repository is `nestwidsandy/Sandip-ai-company`.
+- The workflow name is `Sandip AI Company`.
+- The existing `GEMINI_API_KEY` Actions secret is the only required AI credential.
+- Never ask for a password, OTP, access token, card, or paid-plan details in chat.
+- Never print a secret or commit secret values.
+- Use free-tier-eligible APIs only. Paid models and card-based upgrades are prohibited.
+- Gemini model names must be discovered at runtime. Do not pin an obsolete model name.
+
 ## Safety and cost
 
 - Never ask for a password, OTP, or access token in chat. Never print or commit secret values. Read credentials only from GitHub Actions secrets.

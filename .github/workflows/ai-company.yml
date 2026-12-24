@@ -1,40 +1,81 @@
 name: Sandip AI Company
+
 on:
   schedule:
     - cron: "30 0,3,6,9,12,15,18,21 * * *"
   workflow_dispatch:
     inputs:
       part:
-        description: "Part"
+        description: "Content batch"
         type: choice
-        default: sachhi-kahaniyan
-        options: [sachhi-kahaniyan, story-with-priyanka, nestwidsandy-real-estate, google-versions, supreme-properties, linkedin, comment-drafts, facebook-christmas]
+        default: all
+        options:
+          - all
+          - sachhi-kahaniyan
+          - story-with-priyanka
+          - nestwidsandy-real-estate
+          - google-nestwidsandy
+          - supreme-properties
+          - linkedin
+          - comments
   pull_request:
+
 concurrency:
-  group: facebook-page-publishing
+  group: sandip-ai-company-daily-batch
   cancel-in-progress: false
+
 permissions:
   contents: read
+
 jobs:
   checks:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Facebook publisher tests
-        run: |
-          python3 -m py_compile scripts/facebook_publish.py
-          python3 -m unittest discover -s tests -p 'test_facebook_publish.py'
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+
   content:
-    if: github.event_name != 'pull_request' && inputs.part != 'facebook-christmas'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Content banao
+
+      - name: Generate synchronized draft batch
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PREMIUM_POSTERS_APPROVED: ${{ vars.PREMIUM_POSTERS_APPROVED }}
+          PART: ${{ inputs.part }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-lohit-deva
+          pip install -q edge-tts
+          python3 scripts/ai_company.py
+
+      - name: Report platform credential readiness
+        env:
+          SACHHI_FB_PAGE_ID: ${{ secrets.SACHHI_FB_PAGE_ID }}
+          SACHHI_FB_PAGE_TOKEN: ${{ secrets.SACHHI_FB_PAGE_TOKEN }}
+          PRIYANKA_FB_PAGE_ID: ${{ secrets.PRIYANKA_FB_PAGE_ID }}
+          PRIYANKA_FB_PAGE_TOKEN: ${{ secrets.PRIYANKA_FB_PAGE_TOKEN }}
+          SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
+          SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_ORGANIZATION_ID: ${{ secrets.LINKEDIN_ORGANIZATION_ID }}
+          GOOGLE_ACCESS_TOKEN: ${{ secrets.GOOGLE_ACCESS_TOKEN }}
+          GOOGLE_LOCATION_ID: ${{ secrets.GOOGLE_LOCATION_ID }}
+        run: python3 scripts/publishing_status.py
+
+      - name: Publish approved Facebook drafts
+        env:
           SACHHI_FB_PAGE_ID: ${{ secrets.SACHHI_FB_PAGE_ID }}
           SACHHI_FB_PAGE_TOKEN: ${{ secrets.SACHHI_FB_PAGE_TOKEN }}
           PRIYANKA_FB_PAGE_ID: ${{ secrets.PRIYANKA_FB_PAGE_ID }}
@@ -42,133 +83,14 @@ jobs:
           SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
           SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
           PREMIUM_POSTERS_APPROVED: ${{ vars.PREMIUM_POSTERS_APPROVED }}
-          SCHEDULE: ${{ github.event.schedule }}
-          PART: ${{ inputs.part }}
         run: |
+          test -f output/sachhi-kahaniyan/.latest-poster || true
+          python3 scripts/publish_latest_batch.py
 
-          
-          pip install -q edge-tts
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-lohit-deva > /dev/null
-          if [ -n "$SCHEDULE" ]; then PARTS='sachhi-kahaniyan story-with-priyanka supreme-properties'; else PARTS=${PART:-scheduled}; fi
-          for PART in $PARTS; do
-          if [ "$PART" = "scheduled" ]; then unset PART; fi
-          export PART
-          python3 - <<'PY'
-          import glob,json,math,os,struct,subprocess,textwrap,urllib.request,wave
-          from datetime import datetime,timezone,timedelta
-          from pathlib import Path
-          sched={'0 */3 * * *':'sachhi-kahaniyan','30 1/3 * * *':'story-with-priyanka','15 */3 * * *':'nestwidsandy-real-estate','45 */3 * * *':'google-versions','15 1/3 * * *':'supreme-properties','0 4,16 * * *':'linkedin','20 0,2,4,6,8,10,12,14,16,18 * * *':'comment-drafts'}
-          part=os.environ.get('PART') or sched.get(os.environ.get('SCHEDULE',''),'sachhi-kahaniyan')
-          ist=datetime.now(timezone.utc)+timedelta(hours=5,minutes=30)
-          themes=['maa-beti','baap-beti','pati-patni','saas-bahu','dhokha palatwaar','papa ka karz','adhuri mohabbat']
-          theme=themes[(ist.timetuple().tm_yday+ist.hour)%7]
-          cat='तांत्रिक विद्या' if (ist.hour//3)%2==0 else 'घरेलू नुस्खे'
-          cfg={
-          'sachhi-kahaniyan':('Sachhi Kahaniyan Official',f'हिंदी भावनात्मक कहानी 500-650 शब्द, विषय {theme}, तीसरा व्यक्ति, मैं/मैंने नहीं, पहली पंक्ति हुक, बीच में मोड़। पहली पंक्ति Sachhi Kahaniyan Official, दूसरी पढ़िए। सोचिए। महसूस कीजिए, शीर्षक, Part 1, Part 2, टिप्पणी प्रश्न, Moral, 30 हैशटैग, अंत में like aur follow jarur kare।'),
-          'story-with-priyanka':('Story with Priyanka',f'हिंदी {cat} पोस्ट 250-350 शब्द, कहानी नहीं। पहली पंक्ति Story with Priyanka, दूसरी {cat}, शीर्षक, जानकारी और चरण, सावधानी कोई हानिकारक उपाय नहीं डॉक्टर से सलाह, टिप्पणी प्रश्न, 20 हैशटैग, अंत में like aur follow jarur kare।'),
-          'nestwidsandy-real-estate':('nestwidsandy Real Estate','हिंदी रियल एस्टेट पोस्ट 200-300 शब्द nestwidsandy, घर प्लॉट सुझाव, कोई झूठा दावा या कीमत नहीं। पहली पंक्ति nestwidsandy Real Estate, शीर्षक, फायदे, टिप्पणी प्रश्न, 20 हैशटैग।'),
-          'google-versions':('Google Version','Google Business पोस्ट का एक संस्करण हिंदी 150-250 शब्द, Supreme Properties, कोई झूठा दावा नहीं, सिर्फ ड्राफ्ट। पहली पंक्ति Google Version, शीर्षक, विवरण, कॉल टू एक्शन, 10 हैशटैग।'),
-          'supreme-properties':('Supreme Properties','हिंदी Supreme Properties रियल एस्टेट पोस्ट 200-300 शब्द, घर प्लॉट सुझाव, कोई झूठा दावा या कीमत नहीं। पहली पंक्ति Supreme Properties, शीर्षक, फायदे, टिप्पणी प्रश्न, 20 हैशटैग।'),
-          'linkedin':('LinkedIn Draft','LinkedIn पेशेवर पोस्ट ड्राफ्ट हिंदी 150-250 शब्द, रियल एस्टेट सीख, सिर्फ ड्राफ्ट। पहली पंक्ति LinkedIn Draft, शीर्षक, पोस्ट, 8 हैशटैग।'),
-          'comment-drafts':('Comment Draft','एक छोटा दोस्ताना हिंदी टिप्पणी ड्राफ्ट 40-80 शब्द, कहानी पोस्ट के लिए, सिर्फ ड्राफ्ट। पहली पंक्ति Comment Draft, फिर टिप्पणी।')}
-          page,prompt=cfg[part];prompt+=' पूरा कंटेंट देवनागरी हिंदी लिपि में लिखो, रोमन हिंग्लिश बिल्कुल नहीं, इमोजी नहीं, मार्कडाउन स्टार नहीं। हर पंक्ति के बाद खाली पंक्ति।';print('Part',part);prompt+=' Google Search real estate news verified source poster hook ready-post @sachikahaniyaofficial @storywithpriyanka YouTube LinkedIn Google'
-          key=os.environ['GEMINI_API_KEY'];base='https://generativelanguage.googleapis.com/v1beta'
-          def call(u,p=None):
-           try:
-            r=urllib.request.Request(u,data=json.dumps(p).encode() if p else None,headers={'Content-Type':'application/json'})
-            return json.loads(urllib.request.urlopen(r,timeout=120).read())
-           except Exception as e: raise RuntimeError(f'Gemini API request failed ({type(e).__name__})') from None
-          ms=[m['name'] for m in call(f'{base}/models?key={key}').get('models',[]) if 'generateContent' in m.get('supportedGenerationMethods',[])]
-          ms.sort(key=lambda n:0 if 'flash' in n.lower() else 1)
-          text=None
-          for m in ms:
-           try:
-            r=call(f'{base}/{m}:generateContent?key={key}',{'contents':[{'parts':[{'text':prompt}]}],'tools':[{'google_search':{}}],'generationConfig':{'temperature':0.9,'maxOutputTokens':3072}})
-            text=''.join(p.get('text','') for p in r['candidates'][0]['content']['parts']).strip()
-            if text: print('Model',m);break
-           except Exception as e: print('Fail',m,type(e).__name__)
-          if not text: raise SystemExit('Koi model kaam nahi kiya')
-          lines=[l.strip().strip('*# ').strip() for l in text.splitlines() if l.strip()]
-          if part=='sachhi-kahaniyan': lines=[l for l in lines if 'Priyanka' not in l]
-          out=Path('output')/part;out.mkdir(parents=True,exist_ok=True)
-          stem=f"{part}-{ist:%Y-%m-%d-%H%M}";title=lines[2] if len(lines)>2 else page
-          desc=out/f'{stem}-description.md';desc.write_text('\n\n'.join(lines)+'\n',encoding='utf-8')
-          files=[desc.name]
-          font=(glob.glob('/usr/share/fonts/**/Lohit-Devanagari.ttf',recursive=True) or glob.glob('/usr/share/fonts/**/NotoSansDevanagari*.ttf',recursive=True))[0]
-          if part not in ('linkedin','comment-drafts'):
-           Path('poster.txt').write_text(page+'\n\n'+'\n'.join(textwrap.wrap(title,24))+'\n\n'+'\n'.join(textwrap.wrap(lines[3] if len(lines)>3 else '',30))[:300],encoding='utf-8')
-           poster=out/f'{stem}-poster.png'
-           subprocess.run(['ffmpeg','-y','-f','lavfi','-i','color=c=0x1a1033:s=1080x1920','-frames:v','1','-vf',f"drawbox=x=40:y=40:w=1000:h=1840:color=white@0.25:t=4,drawtext=fontfile={font}:textfile=poster.txt:fontsize=58:fontcolor=white:x=(w-text_w)/2:y=220:line_spacing=20",str(poster)],check=True)
-           files.append(poster.name)
-          if part=='sachhi-kahaniyan':
-           Path('tts.txt').write_text('\n'.join(l for l in lines if not l.startswith('#')),encoding='utf-8')
-           subprocess.run(['edge-tts','--voice','hi-IN-SwaraNeural','--rate=-10%','--file','tts.txt','--write-media','voice.mp3','--write-subtitles','voice.vtt'],check=True)
-           dur=float(json.loads(subprocess.run(['ffprobe','-v','quiet','-print_format','json','-show_format','voice.mp3'],capture_output=True,text=True,check=True).stdout)['format']['duration'])
-           rate=22050;chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]]
-           with wave.open('music.wav','wb') as w:
-            w.setnchannels(1);w.setsampwidth(2);w.setframerate(rate);buf=[]
-            for i in range(int(dur*rate)+rate):
-             t=i/rate;c=chords[int(t//8)%4];fade=min(1,t/2,max(0,(dur-t)/3))
-             s=sum(math.sin(2*math.pi*f*t) for f in c)/3+0.3*math.sin(4*math.pi*c[0]*t)
-             buf.append(struct.pack('<h',int(6000*fade*s)))
-             if len(buf)>=rate: w.writeframes(b''.join(buf));buf=[]
-            if buf: w.writeframes(b''.join(buf))
-           Path('header.txt').write_text(page+'\n'+'\n'.join(textwrap.wrap(title,26)),encoding='utf-8')
-           vf=f"drawbox=x=40:y=40:w=1000:h=1840:color=white@0.25:t=4,drawtext=fontfile={font}:textfile=header.txt:fontsize=56:fontcolor=white:x=(w-text_w)/2:y=130:line_spacing=18,subtitles=voice.vtt:force_style='FontName=Lohit Devanagari,FontSize=17,PrimaryColour=&HFFFFFF,Outline=2,Alignment=2,MarginV=70'"
-           video=out/f'{stem}-voice-video.mp4'
-           subprocess.run(['ffmpeg','-y','-f','lavfi','-i',f'color=c=0x1a1033:s=1080x1920:r=24:d={dur:.2f}','-i','voice.mp3','-i','music.wav','-filter_complex',f'[0:v]{vf}[v];[1:a]volume=1[a1];[2:a]volume=0.10[a2];[a1][a2]amix=inputs=2:duration=first[a]','-map','[v]','-map','[a]','-c:v','libx264','-pix_fmt','yuv420p','-preset','ultrafast','-crf','30','-c:a','aac','-shortest',str(video)],check=True)
-           files.append(video.name)
-          for f in files:
-           size=(out/f).stat().st_size;print('File',f,size)
-           if size==0: raise SystemExit('Empty file '+f)
-          if os.environ.get('SCHEDULE') and part in ('sachhi-kahaniyan','story-with-priyanka','supreme-properties'):
-           subprocess.run(['python3','scripts/facebook_publish.py','--page',part,'--image',str(out/f'{stem}-poster.png'),'--caption-file',str(desc),'--require-premium-approval'],check=True)
-          PY
-          done
-      - name: Publish pending Christmas poster
-        if: github.event_name == 'schedule'
-        env:
-          SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
-          SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
-          PREMIUM_POSTERS_APPROVED: ${{ vars.PREMIUM_POSTERS_APPROVED }}
-        run: |
-          python3 scripts/facebook_publish.py \
-            --page supreme-properties \
-            --image output/christmas/supreme-properties-merry-christmas.png \
-            --caption-file output/christmas/caption.txt \
-            --once-marker output/christmas/facebook-post-id.txt \
-            --require-premium-approval
-      - name: Save karo
+      - name: Save generated drafts
         run: |
           git config user.name "Sandip AI Company"
           git config user.email "ai@local"
-          git add output/
-          git commit -m "Nayi kahani" || echo "Kuch naya nahi"
+          git add POSTER_RULES.md GROUP_RULES.md SYSTEM_RULES.md output/
+          git diff --cached --quiet || git commit -m "Generate daily AI company draft batch"
           git push
-  christmas:
-    if: github.event_name == 'workflow_dispatch' && inputs.part == 'facebook-christmas'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Publish Christmas poster
-        env:
-          SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
-          SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
-          PREMIUM_POSTERS_APPROVED: ${{ vars.PREMIUM_POSTERS_APPROVED }}
-        run: |
-          python3 scripts/facebook_publish.py \
-            --page supreme-properties \
-            --image output/christmas/supreme-properties-merry-christmas.png \
-            --caption-file output/christmas/caption.txt \
-            --once-marker output/christmas/facebook-post-id.txt \
-            --require-premium-approval
-      - name: Save Facebook post proof
-        run: |
-          git config user.name "Sandip AI Company"
-          git config user.email "ai@local"
-          git add -A output/christmas/
-          git commit -m "Record Christmas Facebook post" || echo "No new post proof"
-          git push
-
