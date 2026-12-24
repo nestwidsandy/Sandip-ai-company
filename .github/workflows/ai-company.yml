@@ -21,26 +21,91 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          cat > run.py << 'PY'
-          import os, json, urllib.request, datetime
-          key = os.environ["GEMINI_API_KEY"]
-          prompt = "Ek Hindi emotional kahani likho Part 1 aur Part 2 me. Third person me likho, main/maine mat use karo. Pehli line me jhatka, beech me twist, last me comment wala sawal. Theme maa-beti, baap-beti, pati-patni, parivaar me se ek. Upar heading: Sachhi Kahaniyan Official. Neeche: पढ़िए। सोचिए। महसूस कीजिए. Kahani ke baad moral/sikh, phir 30 hashtags. Har line ke beech khali line rakho. Last me likho: like aur follow jarur kare"
-          data = json.dumps({"contents":[{"parts":[{"text":prompt}]}]}).encode()
-          req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", data=data, headers={"Content-Type":"application/json","x-goog-api-key":key})
-          with urllib.request.urlopen(req) as r:
-              out = json.load(r)
-          text = out["candidates"][0]["content"]["parts"][0]["text"]
+          python3 - << 'PY'
+          import os, json, random, datetime, urllib.request, urllib.error
+          from zoneinfo import ZoneInfo
+
+          key = os.environ["GEMINI_API_KEY"].strip()
+          headers = {"Content-Type": "application/json", "x-goog-api-key": key}
+
+          def call(url, data=None):
+              req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  return json.load(r)
+
+          models = call("https://generativelanguage.googleapis.com/v1beta/models").get("models", [])
+          bad = ["image", "tts", "audio", "embedding", "aqa", "vision", "exp", "preview", "robotics", "computer-use", "deep-research"]
+          candidates = []
+          for m in models:
+              name = m.get("name", "")
+              low = name.lower()
+              if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in low and not any(x in low for x in bad):
+                  candidates.append(name)
+
+          if not candidates:
+              raise SystemExit("Koi Gemini model nahi mila")
+
+          prefs = ["gemini-3-flash", "gemini-2.5-flash", "gemini-2.0-flash", "flash", "gemini-3", "gemini-2.5", "gemini-2.0", "gemini"]
+          def rank(name):
+              low = name.lower()
+              return (next((i for i, p in enumerate(prefs) if p in low), 99), "lite" in low, low)
+          candidates.sort(key=rank)
+          print("Model list:", candidates[:10])
+
+          theme = random.choice(["maa-beti", "baap-beti", "pati-patni", "saas-bahu", "bhai-behen", "parivaar ka dhokha aur palatwaar", "papa ka karz", "adhuri mohabbat"])
+          prompt = f"""Ek lambi Hindi emotional kahani likho. Theme: {theme}.
+          Format bilkul aisa rakho:
+          Sachhi Kahaniyan Official
+          पढ़िए। सोचिए। महसूस कीजिए
+          Story with Priyanka
+          Phir kahani ka title.
+          Phir Part 1, phir Part 2.
+          Kahani third person me ho, main/maine bilkul mat use karo.
+          Pehli line me jhatka ho, beech me bada twist ho, aakhir me comment karne wala sawal ho.
+          Har line ke baad ek khali line rakho taaki Facebook par text chipke nahi.
+          Kahani ke baad Moral/Sikh likho.
+          Phir bilkul 30 hashtags do.
+          Sabse aakhir me likho: like aur follow jarur kare"""
+
+          payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.9}}).encode()
+          text = ""
+          used = ""
+          errors = []
+          for model in candidates[:10]:
+              try:
+                  out = call(f"https://generativelanguage.googleapis.com/v1beta/{model}:generateContent", payload)
+                  parts = out["candidates"][0]["content"]["parts"]
+                  text = "\n".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+                  if text:
+                      used = model
+                      break
+                  errors.append(model + " -> khali jawab")
+              except urllib.error.HTTPError as e:
+                  errors.append(f"{model} -> {e.code} {e.read().decode('utf-8', 'ignore')[:500]}")
+              except Exception as e:
+                  errors.append(f"{model} -> {e}")
+
+          if not text:
+              raise SystemExit("\n".join(errors))
+
+          now = datetime.datetime.now(ZoneInfo("Asia/Kolkata"))
           os.makedirs("output", exist_ok=True)
-          name = "output/kahani-" + datetime.datetime.now().strftime("%Y-%m-%d-%H%M") + ".md"
-          open(name,"w",encoding="utf-8").write(text)
+          filename = "output/kahani-" + now.strftime("%Y-%m-%d-%H%M") + ".md"
+          with open(filename, "w", encoding="utf-8") as f:
+              f.write(text)
+          print("Model chala:", used)
+          print("File bani:", filename)
           print(text)
           PY
-          python3 run.py
 
       - name: Save karo
         run: |
           git config user.name "Sandip AI Company"
           git config user.email "ai@local"
           git add output/
-          git commit -m "Nayi kahani" || echo "Kuch naya nahi"
-          git push
+          if git diff --cached --quiet; then
+            echo "Kuch naya nahi"
+          else
+            git commit -m "Nayi kahani"
+            git push
+          fi.
