@@ -40,6 +40,7 @@ These are repository operating requirements, not credentials or permission to by
 
 ## Integration status
 
+- The page/path matrix above is the target specification, not a claim that every stream is already implemented. The current scheduled generator only iterates Sachhi Kahaniyan, Story with Priyanka, and Supreme Properties; the requested real-estate, Google, LinkedIn, and comment output paths are not wired into that schedule yet.
 - The current workflow has a Facebook Page photo-post helper only. Instagram, YouTube, LinkedIn, Google Business Profile, and Facebook Group moderation are not implemented or configured yet.
 - Facebook Page secret names currently defined in the workflow are `SACHHI_FB_PAGE_ID`/`SACHHI_FB_PAGE_TOKEN`, `PRIYANKA_FB_PAGE_ID`/`PRIYANKA_FB_PAGE_TOKEN`, and `SUPREME_FB_PAGE_ID`/`SUPREME_FB_PAGE_TOKEN`.
 - The Facebook photo publisher skips missing secrets and reports their names without printing values. Premium poster approval is a separate repository Actions variable and must remain unset until poster quality is tested.
