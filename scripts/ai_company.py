@@ -188,7 +188,9 @@ def prompts_for_run(now):
             "5 approved posts on Saturday and Sunday. Include the exact decline "
             "message: Hello, your post was not approved because free posting is closed "
             "in this group. Monthly scheme is Rs. 399 only. You will get 2 approved "
-            "posts per day, 5 on Saturday, and 5 on Sunday."
+            "posts per day. Saturday and Sunday, 5 approved posts. After payment, "
+            "your posts will be approved as per this limit. For joining, contact: "
+            "9870009060, 6357115355. Thank you."
         ),
     }
 
@@ -291,14 +293,49 @@ def generate_voice_video(text, poster_path, output_path, stamp):
         tts_text.unlink(missing_ok=True)
 
 
+def write_fallback_drafts(now):
+    stamp = now.strftime("%Y-%m-%d-%H%M")
+    prompts = prompts_for_run(now)
+    for page_key, (brand, directory) in PAGE_MAP.items():
+        out = Path(directory)
+        out.mkdir(parents=True, exist_ok=True)
+        description = out / f"{page_key}-{stamp}-description.md"
+        description.write_text(
+            f"{brand}\n\nDraft pending: Gemini generation unavailable.\n\n"
+            f"{prompts[page_key]}\n",
+            encoding="utf-8",
+        )
+
+    groups = Path("output/groups")
+    groups.mkdir(parents=True, exist_ok=True)
+    message = (
+        "Hello, your post was not approved because\n"
+        "free posting is closed in this group.\n"
+        "Monthly scheme is Rs. 399 only.\n"
+        "You will get 2 approved posts per day.\n"
+        "Saturday and Sunday, 5 approved posts.\n"
+        "After payment, your posts will be approved\n"
+        "as per this limit.\n"
+        "For joining, contact: 9870009060, 6357115355\n"
+        "Thank you."
+    )
+    (groups / "decline-message.txt").write_text(message + "\n", encoding="utf-8")
+    (groups / "member-tracking.csv").write_text(
+        "member_name,group_name,month,approved_weekday,"
+        "approved_saturday,approved_sunday,repeat_post_declined,status\n",
+        encoding="utf-8",
+    )
+
+
 def main():
+    now = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=5, minutes=30)))
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         print("SKIP: GEMINI_API_KEY is not configured.")
-        print("DRAFT_STATUS: no content generated")
+        write_fallback_drafts(now)
+        print("DRAFT_STATUS: fallback descriptions and group artifacts generated")
         return 0
 
-    now = datetime.now(timezone.utc).astimezone(timezone(timedelta(hours=5, minutes=30)))
     stamp = now.strftime("%Y-%m-%d-%H%M")
     selected = os.environ.get("PART") or "all"
     status = {}
