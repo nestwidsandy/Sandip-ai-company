@@ -29,7 +29,7 @@ jobs:
           PART: ${{ inputs.part }}
         run: |
           pip install -q edge-tts
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-lohit-deva > /dev/null
           python3 - <<'PY'
           import glob,json,math,os,struct,subprocess,textwrap,urllib.request,wave
           from datetime import datetime,timezone,timedelta
@@ -41,12 +41,12 @@ jobs:
           theme=themes[(ist.timetuple().tm_yday+ist.hour)%7]
           cat='Tantrik Vidya' if (ist.hour//3)%2==0 else 'Gharelu Nuskhe'
           cfg={
-          'sachhi-kahaniyan':('Sachhi Kahaniyan Official',f'Hindi emotional kahani 500-650 shabd, theme {theme}, third person, main/maine nahi, pehli line hook, beech me twist. Pehli line Sachhi Kahaniyan Official, dusri पढ़िए। सोचिए। महसूस कीजिए, title, Part 1, Part 2, comment question, Moral, 30 hashtags, aakhir like aur follow jarur kare. Har line baad blank line.'),
-          'story-with-priyanka':('Story with Priyanka',f'Hindi {cat} post 250-350 shabd, kahani nahi. Pehli line Story with Priyanka, dusri {cat}, title, jaankari steps, disclaimer koi hanikarak upay nahi doctor salah, comment question, 20 hashtags, aakhir like aur follow jarur kare. Har line baad blank line.'),
-          'nestwidsandy-real-estate':('nestwidsandy Real Estate','Hindi real estate post 200-300 shabd nestwidsandy ke liye, ghar plot kharidne bechne tips, koi jhootha daava ya keemat nahi. Pehli line nestwidsandy Real Estate, title, fayde, comment question, 20 hashtags. Har line baad blank line.'),
-          'google-versions':('Google Version','Google Business post ka ek version Hindi 150-250 shabd, Supreme Properties real estate seva, koi jhootha daava nahi, sirf draft post karna nahi. Pehli line Google Version, title, description, call to action, 10 hashtags. Har line baad blank line.'),
+          'sachhi-kahaniyan':('Sachhi Kahaniyan Official',f'Hindi emotional kahani 500-650 shabd, theme {theme}, third person, main/maine nahi, pehli line hook, beech me twist. Pehli line Sachhi Kahaniyan Official, dusri पढ़िए। सोचिए। महसूस कीजिए, title, Part 1, Part 2, comment question, Moral, 30 hashtags, aakhir like aur follow jarur kare. Har line baad blank line. Markdown stars mat use karo.'),
+          'story-with-priyanka':('Story with Priyanka',f'Hindi {cat} post 250-350 shabd, kahani nahi. Pehli line Story with Priyanka, dusri {cat}, title, jaankari steps, disclaimer koi hanikarak upay nahi doctor salah, comment question, 20 hashtags, aakhir like aur follow jarur kare. Har line baad blank line. Markdown stars mat use karo.'),
+          'nestwidsandy-real-estate':('nestwidsandy Real Estate','Hindi real estate post 200-300 shabd nestwidsandy ke liye, ghar plot tips, koi jhootha daava ya keemat nahi. Pehli line nestwidsandy Real Estate, title, fayde, comment question, 20 hashtags. Har line baad blank line.'),
+          'google-versions':('Google Version','Google Business post ek version Hindi 150-250 shabd, Supreme Properties, koi jhootha daava nahi, sirf draft. Pehli line Google Version, title, description, call to action, 10 hashtags. Har line baad blank line.'),
           'supreme-properties':('Supreme Properties','Hindi Supreme Properties real estate post 200-300 shabd, ghar plot tips, koi jhootha daava ya keemat nahi. Pehli line Supreme Properties, title, fayde, comment question, 20 hashtags. Har line baad blank line.'),
-          'linkedin':('LinkedIn Draft','LinkedIn professional post draft Hindi-English 150-250 shabd, real estate aur content kaam ki seekh, sirf draft. Pehli line LinkedIn Draft, title, post, 8 hashtags. Har line baad blank line.'),
+          'linkedin':('LinkedIn Draft','LinkedIn professional post draft Hindi-English 150-250 shabd, real estate seekh, sirf draft. Pehli line LinkedIn Draft, title, post, 8 hashtags. Har line baad blank line.'),
           'comment-drafts':('Comment Draft','Ek chhota dostana Hindi comment draft 40-80 shabd, kahani post ke liye, sirf draft. Pehli line Comment Draft, phir comment. Har line baad blank line.')}
           page,prompt=cfg[part];print('Part',part)
           key=os.environ['GEMINI_API_KEY'];base='https://generativelanguage.googleapis.com/v1beta'
@@ -63,13 +63,14 @@ jobs:
             if text: print('Model',m);break
            except Exception as e: print('Fail',m,e)
           if not text: raise SystemExit('Koi model kaam nahi kiya')
-          lines=[l.strip() for l in text.splitlines() if l.strip()]
+          lines=[l.strip().strip('*# ').strip() for l in text.splitlines() if l.strip()]
           if part=='sachhi-kahaniyan': lines=[l for l in lines if 'Priyanka' not in l]
           out=Path('output')/part;out.mkdir(parents=True,exist_ok=True)
           stem=f"{part}-{ist:%Y-%m-%d-%H%M}";title=lines[2] if len(lines)>2 else page
           desc=out/f'{stem}-description.md';desc.write_text('\n\n'.join(lines)+'\n',encoding='utf-8')
           files=[desc.name]
-          font=(glob.glob('/usr/share/fonts/**/NotoSansDevanagari*.ttf',recursive=True) or ['/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'])[0]
+          font=(glob.glob('/usr/share/fonts/**/Lohit-Devanagari.ttf',recursive=True) or glob.glob('/usr/share/fonts/**/NotoSansDevanagari*.ttf',recursive=True))[0]
+          print('Font',font)
           if part not in ('linkedin','comment-drafts'):
            Path('poster.txt').write_text(page+'\n\n'+'\n'.join(textwrap.wrap(title,24))+'\n\n'+'\n'.join(textwrap.wrap(lines[3] if len(lines)>3 else '',30))[:300],encoding='utf-8')
            poster=out/f'{stem}-poster.png'
@@ -89,7 +90,7 @@ jobs:
              if len(buf)>=rate: w.writeframes(b''.join(buf));buf=[]
             if buf: w.writeframes(b''.join(buf))
            Path('header.txt').write_text(page+'\n'+'\n'.join(textwrap.wrap(title,26)),encoding='utf-8')
-           vf=f"drawbox=x=40:y=40:w=1000:h=1840:color=white@0.25:t=4,drawtext=fontfile={font}:textfile=header.txt:fontsize=56:fontcolor=white:x=(w-text_w)/2:y=130:line_spacing=18,subtitles=voice.vtt:force_style='FontName=Noto Sans Devanagari,FontSize=17,PrimaryColour=&HFFFFFF,Outline=2,Alignment=2,MarginV=70'"
+           vf=f"drawbox=x=40:y=40:w=1000:h=1840:color=white@0.25:t=4,drawtext=fontfile={font}:textfile=header.txt:fontsize=56:fontcolor=white:x=(w-text_w)/2:y=130:line_spacing=18,subtitles=voice.vtt:force_style='FontName=Lohit Devanagari,FontSize=17,PrimaryColour=&HFFFFFF,Outline=2,Alignment=2,MarginV=70'"
            video=out/f'{stem}-voice-video.mp4'
            subprocess.run(['ffmpeg','-y','-f','lavfi','-i',f'color=c=0x1a1033:s=1080x1920:r=24:d={dur:.2f}','-i','voice.mp3','-i','music.wav','-filter_complex',f'[0:v]{vf}[v];[1:a]volume=1[a1];[2:a]volume=0.10[a2];[a1][a2]amix=inputs=2:duration=first[a]','-map','[v]','-map','[a]','-c:v','libx264','-pix_fmt','yuv420p','-preset','ultrafast','-crf','30','-c:a','aac','-shortest',str(video)],check=True)
            files.append(video.name)
