@@ -45,14 +45,7 @@ def _multipart(fields, image_path):
     return boundary, b"".join(chunks)
 
 
-def publish(page, image, caption_file, once_marker=None):
-    image_path = Path(image)
-    caption_path = Path(caption_file)
-    if not image_path.is_file():
-        raise RuntimeError(f"Image file not found: {image_path}")
-    if not caption_path.is_file():
-        raise RuntimeError(f"Caption file not found: {caption_path}")
-
+def publish(page, image, caption_file, once_marker=None, require_premium_approval=False):
     marker = Path(once_marker) if once_marker else None
     if marker and marker.is_file():
         print(f"SKIP: already published (proof: {marker})")
@@ -63,6 +56,17 @@ def publish(page, image, caption_file, once_marker=None):
     if missing:
         print("SKIP: missing secret(s): " + ", ".join(missing))
         return "missing-secrets"
+
+    if require_premium_approval and os.environ.get("PREMIUM_POSTERS_APPROVED") != "true":
+        print("SKIP: premium poster approval is not enabled; nothing was published")
+        return "poster-not-approved"
+
+    image_path = Path(image)
+    caption_path = Path(caption_file)
+    if not image_path.is_file():
+        raise RuntimeError(f"Image file not found: {image_path}")
+    if not caption_path.is_file():
+        raise RuntimeError(f"Caption file not found: {caption_path}")
 
     page_id = os.environ[page_id_name]
     token = os.environ[token_name]
@@ -107,9 +111,16 @@ def main(argv=None):
     parser.add_argument("--image", required=True)
     parser.add_argument("--caption-file", required=True)
     parser.add_argument("--once-marker")
+    parser.add_argument("--require-premium-approval", action="store_true")
     args = parser.parse_args(argv)
     try:
-        publish(args.page, args.image, args.caption_file, args.once_marker)
+        publish(
+            args.page,
+            args.image,
+            args.caption_file,
+            args.once_marker,
+            args.require_premium_approval,
+        )
     except RuntimeError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

@@ -1,7 +1,7 @@
 name: Sandip AI Company
 on:
   schedule:
-    - cron: "0 */3 * * *"
+    - cron: "30 0,3,6,9,12,15,18,21 * * *"
   workflow_dispatch:
     inputs:
       part:
@@ -41,6 +41,7 @@ jobs:
           PRIYANKA_FB_PAGE_TOKEN: ${{ secrets.PRIYANKA_FB_PAGE_TOKEN }}
           SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
           SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
+          PREMIUM_POSTERS_APPROVED: ${{ vars.PREMIUM_POSTERS_APPROVED }}
           SCHEDULE: ${{ github.event.schedule }}
           PART: ${{ inputs.part }}
         run: |
@@ -73,8 +74,10 @@ jobs:
           page,prompt=cfg[part];prompt+=' पूरा कंटेंट देवनागरी हिंदी लिपि में लिखो, रोमन हिंग्लिश बिल्कुल नहीं, इमोजी नहीं, मार्कडाउन स्टार नहीं। हर पंक्ति के बाद खाली पंक्ति।';print('Part',part);prompt+=' Google Search real estate news verified source poster hook ready-post @sachikahaniyaofficial @storywithpriyanka YouTube LinkedIn Google'
           key=os.environ['GEMINI_API_KEY'];base='https://generativelanguage.googleapis.com/v1beta'
           def call(u,p=None):
-           r=urllib.request.Request(u,data=json.dumps(p).encode() if p else None,headers={'Content-Type':'application/json'})
-           return json.loads(urllib.request.urlopen(r,timeout=120).read())
+           try:
+            r=urllib.request.Request(u,data=json.dumps(p).encode() if p else None,headers={'Content-Type':'application/json'})
+            return json.loads(urllib.request.urlopen(r,timeout=120).read())
+           except Exception as e: raise RuntimeError(f'Gemini API request failed ({type(e).__name__})') from None
           ms=[m['name'] for m in call(f'{base}/models?key={key}').get('models',[]) if 'generateContent' in m.get('supportedGenerationMethods',[])]
           ms.sort(key=lambda n:0 if 'flash' in n.lower() else 1)
           text=None
@@ -83,7 +86,7 @@ jobs:
             r=call(f'{base}/{m}:generateContent?key={key}',{'contents':[{'parts':[{'text':prompt}]}],'tools':[{'google_search':{}}],'generationConfig':{'temperature':0.9,'maxOutputTokens':3072}})
             text=''.join(p.get('text','') for p in r['candidates'][0]['content']['parts']).strip()
             if text: print('Model',m);break
-           except Exception as e: print('Fail',m,e)
+           except Exception as e: print('Fail',m,type(e).__name__)
           if not text: raise SystemExit('Koi model kaam nahi kiya')
           lines=[l.strip().strip('*# ').strip() for l in text.splitlines() if l.strip()]
           if part=='sachhi-kahaniyan': lines=[l for l in lines if 'Priyanka' not in l]
@@ -119,7 +122,7 @@ jobs:
            size=(out/f).stat().st_size;print('File',f,size)
            if size==0: raise SystemExit('Empty file '+f)
           if os.environ.get('SCHEDULE') and part in ('sachhi-kahaniyan','story-with-priyanka','supreme-properties'):
-           subprocess.run(['python3','scripts/facebook_publish.py','--page',part,'--image',str(out/f'{stem}-poster.png'),'--caption-file',str(desc)],check=True)
+           subprocess.run(['python3','scripts/facebook_publish.py','--page',part,'--image',str(out/f'{stem}-poster.png'),'--caption-file',str(desc),'--require-premium-approval'],check=True)
           PY
           done
       - name: Publish pending Christmas poster
@@ -127,12 +130,14 @@ jobs:
         env:
           SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
           SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
+          PREMIUM_POSTERS_APPROVED: ${{ vars.PREMIUM_POSTERS_APPROVED }}
         run: |
           python3 scripts/facebook_publish.py \
             --page supreme-properties \
             --image output/christmas/supreme-properties-merry-christmas.png \
             --caption-file output/christmas/caption.txt \
-            --once-marker output/christmas/facebook-post-id.txt
+            --once-marker output/christmas/facebook-post-id.txt \
+            --require-premium-approval
       - name: Save karo
         run: |
           git config user.name "Sandip AI Company"
@@ -151,12 +156,14 @@ jobs:
         env:
           SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
           SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
+          PREMIUM_POSTERS_APPROVED: ${{ vars.PREMIUM_POSTERS_APPROVED }}
         run: |
           python3 scripts/facebook_publish.py \
             --page supreme-properties \
             --image output/christmas/supreme-properties-merry-christmas.png \
             --caption-file output/christmas/caption.txt \
-            --once-marker output/christmas/facebook-post-id.txt
+            --once-marker output/christmas/facebook-post-id.txt \
+            --require-premium-approval
       - name: Save Facebook post proof
         run: |
           git config user.name "Sandip AI Company"

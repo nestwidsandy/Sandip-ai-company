@@ -71,6 +71,27 @@ class FacebookPublishTests(unittest.TestCase):
         self.assertEqual(result, "already-published")
         post.assert_not_called()
 
+    def test_unapproved_poster_skips_without_request(self):
+        output = io.StringIO()
+        with patch.dict(
+            os.environ,
+            {
+                "SUPREME_FB_PAGE_ID": "page-id",
+                "SUPREME_FB_PAGE_TOKEN": "private-token",
+            },
+            clear=True,
+        ), redirect_stdout(output):
+            with patch("scripts.facebook_publish.urlopen") as post:
+                status = publish(
+                    "supreme-properties",
+                    self.image,
+                    self.caption,
+                    require_premium_approval=True,
+                )
+        self.assertEqual(status, "poster-not-approved")
+        self.assertIn("nothing was published", output.getvalue())
+        post.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
