@@ -1,17 +1,17 @@
 name: Sandip AI Company
 on:
   schedule:
-    - cron: "0 */3 * * *"
-    - cron: "30 1/3 * * *"
-    - cron: "15 */3 * * *"
-    - cron: "45 */3 * * *"
-    - cron: "15 1/3 * * *"
-    - cron: "0 4,16 * * *"
-    - cron: "20 0,2,4,6,8,10,12,14,16,18 * * *"
+    - cron: "0 4 * * *"
+    - cron: "30 6 * * *"
+    - cron: "0 9 * * *"
+    - cron: "30 11 * * *"
+    - cron: "0 13 * * *"
+    - cron: "0 17 * * *"
+    #
 
 
-    -  cron:  "30  12  *  *  *"
-    -  cron:  "0  12  *  *  *"
+    #
+    #
   workflow_dispatch:
     inputs:
       part:
@@ -113,3 +113,4 @@ jobs:
           git commit -m "Nayi kahani" || echo "Kuch naya nahi"
           git push
 
+;prompt+=' FINAL Google Search karke aaj ki real estate news latest verified research karo sirf sach tathya source naam poster hook pehli 3 
