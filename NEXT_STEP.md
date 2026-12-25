@@ -36,6 +36,7 @@
 - No live posts were made and no Facebook groups were accessed or moderated.
 - Keep personal phone numbers and private member data out of this public repository.
 - Workflow success means the draft batch completed; it does not mean generated posters passed quality review or content was published.
+- Latest manual run: `51740773434`, currently in progress. Pending final result was not assumed; prior scheduled run `51702127657` and prior manual run `51660773687` were green.
 
 ## Exact continuation
 
