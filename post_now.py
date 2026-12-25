@@ -3,12 +3,13 @@
 
 import json
 import os
-import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
 
 OUTPUT = Path("output")
 RETRY_STATUSES = {429, 500, 502, 503, 504}
@@ -59,28 +60,33 @@ def create_story(key):
 
 def make_poster():
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    svg = """<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#101b2c"/><stop offset="1" stop-color="#263a50"/></linearGradient></defs>
-<rect width="1080" height="1080" fill="url(#bg)"/>
-<circle cx="910" cy="225" r="190" fill="#d2a65a" opacity=".11"/>
-<text x="540" y="150" text-anchor="middle" fill="#e9c779" font-family="DejaVu Sans" font-size="38" letter-spacing="3">SACHHI KAHANIYAN OFFICIAL</text>
-<text x="540" y="335" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans" font-size="52">Story with Priyanka</text>
-<text x="540" y="525" text-anchor="middle" fill="#f3d28a" font-family="DejaVu Sans" font-size="88" font-weight="bold">BETRAYAL</text>
-<text x="540" y="640" text-anchor="middle" fill="#ffffff" font-family="DejaVu Sans" font-size="76" font-weight="bold">&amp; PAYBACK</text>
-<text x="540" y="790" text-anchor="middle" fill="#e9c779" font-family="DejaVu Sans" font-size="48">PART 1</text>
-<text x="1035" y="1040" text-anchor="end" fill="#ffffff" opacity=".55" font-family="DejaVu Sans" font-size="22">sachhikahaniyanofficial</text>
-</svg>"""
-    svg_path = OUTPUT / "post_now.svg"
-    svg_path.write_text(svg, encoding="utf-8")
-    try:
-        subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-y", "-i", str(svg_path),
-             "-frames:v", "1", str(OUTPUT / "post_now.png")],
-            check=True,
-        )
-    except (OSError, subprocess.CalledProcessError):
-        fail("Could not render poster PNG")
-    svg_path.unlink()
+    image = Image.new("RGB", (1080, 1080), "#142337")
+    draw = ImageDraw.Draw(image)
+    for y in range(1080):
+        blend = y / 1079
+        color = tuple(round(a * (1 - blend) + b * blend) for a, b in zip((16, 27, 44), (38, 58, 80)))
+        draw.line((0, y, 1079, y), fill=color)
+    draw.ellipse((740, 35, 1080, 375), fill="#26384a")
+    regular = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    bold = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+
+    def centered(text, y, size, color, font_path=regular):
+        font = ImageFont.truetype(font_path, size)
+        draw.text((540, y), text, anchor="mm", fill=color, font=font)
+
+    centered("SACHHI KAHANIYAN OFFICIAL", 150, 38, "#e9c779", bold)
+    centered("Story with Priyanka", 335, 52, "#ffffff")
+    centered("BETRAYAL", 525, 88, "#f3d28a", bold)
+    centered("& PAYBACK", 640, 76, "#ffffff", bold)
+    centered("PART 1", 790, 48, "#e9c779", bold)
+    draw.text(
+        (1035, 1040),
+        "sachhikahaniyanofficial",
+        anchor="rs",
+        fill="#aab3bc",
+        font=ImageFont.truetype(regular, 22),
+    )
+    image.save(OUTPUT / "post_now.png", format="PNG")
 
 
 def publish(page_id, token, caption):
@@ -117,15 +123,25 @@ def publish(page_id, token, caption):
 
 
 def main():
-    secrets = ("GEMINI_API_KEY", "FACEBOOK_PAGE_TOKEN", "FACEBOOK_PAGE_ID")
-    missing = [name for name in secrets if not os.environ.get(name, "").strip()]
-    if missing:
-        fail(", ".join(missing))
-    key, token, page_id = (os.environ[name].strip() for name in secrets)
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        fail("GEMINI_API_KEY")
     caption = create_story(key)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "post_now.txt").write_text(caption + "\n", encoding="utf-8")
     make_poster()
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "").strip()
+    token = os.environ.get("FACEBOOK_PAGE_TOKEN", "").strip()
+    missing = [
+        name
+        for name, value in (
+            ("FACEBOOK_PAGE_TOKEN", token),
+            ("FACEBOOK_PAGE_ID", page_id),
+        )
+        if not value
+    ]
+    if missing:
+        fail(", ".join(missing))
     publish(page_id, token, caption)
 
 
