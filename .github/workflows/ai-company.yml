@@ -94,3 +94,15 @@ jobs:
           git add POSTER_RULES.md GROUP_RULES.md SYSTEM_RULES.md output/
           git diff --cached --quiet || git commit -m "Generate daily AI company draft batch"
           git push
+      - name: Generate Rs399 poster (Gemini image)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/generate_poster.py
+      - name: Save poster
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/groups/posters/rs399-scheme-poster.png
+          git diff --cached --quiet || git commit -m "poster: Rs399 scheme (Gemini image)"
+          git pull --rebase origin main
+          git push
