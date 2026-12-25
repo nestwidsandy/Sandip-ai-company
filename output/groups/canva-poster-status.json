@@ -1,0 +1,10 @@
+{
+  "status": "pending",
+  "reason": "Required Canva Actions secret(s) are missing.",
+  "missing_secrets": [
+    "CANVA_ACCESS_TOKEN",
+    "CANVA_BRAND_TEMPLATE_ID"
+  ],
+  "poster_created": false,
+  "live_posted": false
+}
