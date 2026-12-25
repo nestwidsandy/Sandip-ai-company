@@ -1,6 +1,6 @@
 # Poster rules
 
-Posters are supplied and approved by the repository owner. The system must not create, redraw, crop, edit, add text to, or otherwise alter poster images.
+Posters for regular publishing are supplied and approved by the repository owner. Do not create, redraw, crop, edit, add text to, or alter those images. A one-off generated test poster is permitted only when the owner explicitly requests it and free-tier eligibility is confirmed first.
 
 Save each received image unchanged in its matching folder:
 

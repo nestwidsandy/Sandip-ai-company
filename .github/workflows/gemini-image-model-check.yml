@@ -4,22 +4,40 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  inspect-models:
+  test-one-scheme-poster:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Discover image-capable Gemini models
+      - name: Check one Rs 399 poster
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python3 scripts/check_gemini_image_models.py
-      - name: Save sanitized model report
+          GEMINI_IMAGE_MODEL: models/gemini-2.5-flash-image
+          GEMINI_IMAGE_FREE_CONFIRMED: ${{ vars.GEMINI_IMAGE_FREE_CONFIRMED }}
+          LIVE_POST: "0"
+        run: python3 scripts/test_rs399_poster.py
+      - name: Save poster result and report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "Sandip AI Company"
+          git config user.email "ai@local"
+          git add output/groups/poster-generation-status.json
+          if [ -f output/groups/rs399-scheme-poster.png ]; then
+            git add output/groups/rs399-scheme-poster.png
+          fi
+          git diff --cached --quiet || git commit -m "Save Rs 399 poster test result"
+          git push
+      - name: Upload result files
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gemini-image-model-check
-          path: output/groups/gemini-image-model-check.json
+          name: rs399-poster-result
+          path: |
+            output/groups/poster-generation-status.json
+            output/groups/rs399-scheme-poster.png
           if-no-files-found: warn
           retention-days: 7
