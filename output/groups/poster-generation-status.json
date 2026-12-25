@@ -1,13 +1,10 @@
 {
-  "status": "poster_pending",
-  "reason": "Free-tier eligibility is not confirmed; no image-generation request was made.",
-  "configured_model": "models/gemini-2.5-flash-image",
-  "available_image_models": [
-    "models/gemini-2.5-flash-image",
-    "models/gemini-3-pro-image",
-    "models/gemini-3-pro-image-preview",
-    "models/gemini-3.1-flash-image",
-    "models/gemini-3.1-flash-image-preview",
-    "models/gemini-3.1-flash-lite-image"
-  ]
+  "status": "free_quality_failed",
+  "image_api": "Pollinations Classic",
+  "workflow_runs": [
+    51745515881,
+    51745816877,
+    51745991237
+  ],
+  "reason": "Three free image attempts failed visual review: family composition was incomplete or incorrect, no visible house key, and the Mumbai building was not clear. Rejected poster removed; do not publish."
 }
