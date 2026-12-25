@@ -10,12 +10,15 @@ OUT = Path("output/groups")
 BACKGROUND = OUT / ".rs399-pollinations-background"
 POSTER = OUT / "posters/rs399-test-poster.jpg"
 PROMPT = (
-    "Photorealistic luxury Indian community business district at golden hour, "
-    "beautiful modern cream stone architecture with tasteful brass details, "
-    "premium editorial real-estate photography, natural warm light, realistic "
-    "camera photograph, portrait 4:5 composition, softly blurred darker open "
-    "negative space through center for legible overlaid text, no signs, no letters, "
-    "no writing, no logos, no illustration, no cartoon"
+    "Photorealistic premium editorial portrait photograph. On the RIGHT side only: "
+    "a joyful, stylish Indian family of four, parents with two children, smiling "
+    "naturally while holding new house keys together, shown waist-up with clear "
+    "faces and hands. Behind them, an elegant modern Mumbai residential tower, "
+    "recognizable contemporary Indian city architecture, bright warm daylight. "
+    "Keep the LEFT 60 percent as a clean, empty, warm ivory cream wall with subtle "
+    "natural texture for later typesetting. Balanced luxurious composition, realistic "
+    "camera photograph, crisp faces and keys. No text, no lettering, no symbols, "
+    "no signs, no logo, no watermark, no cartoon, no illustration."
 )
 
 
@@ -53,7 +56,7 @@ def compose_poster():
     text_dir = OUT / ".rs399-text"
     text_dir.mkdir(parents=True, exist_ok=True)
     lines = {
-        "headline.txt": "MONTHLY POSTING SCHEME",
+        "headline.txt": "Monthly Posting\nScheme",
         "price.txt": "Rs. 399 Only",
         "daily.txt": "2 Posts Per Day",
         "weekend.txt": "Saturday-Sunday 5 Posts",
@@ -68,39 +71,42 @@ def compose_poster():
         files[filename].write_text(text, encoding="utf-8")
 
     serif = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-    sans = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    sans = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     vf = (
         "scale=1080:1350:force_original_aspect_ratio=increase,"
         "crop=1080:1350,"
-        "drawbox=x=0:y=0:w=1080:h=1350:color=0x07121B@0.40:t=fill,"
-        "drawbox=x=30:y=30:w=1020:h=1290:color=0xD6B45C:t=5,"
-        "drawbox=x=48:y=48:w=984:h=1254:color=0xF5D98B@0.85:t=2,"
+        "crop=1080:1080:0:0,"
+        "pad=1080:1350:0:0:color=0xFFF9EA,"
+        "drawbox=x=0:y=0:w=660:h=1080:color=0xFFF9EA:t=fill,"
         f"drawtext=fontfile={serif}:textfile={files['headline.txt']}:"
-        "fontcolor=0xFFF9E9:fontsize=49:borderw=2:bordercolor=0x1C1A16@0.8:"
-        "shadowcolor=black@0.8:shadowx=2:shadowy=3:x=(w-text_w)/2:y=310,"
+        "fontcolor=0xD1A947:fontsize=56:line_spacing=8:x=61:y=145,"
+        f"drawtext=fontfile={serif}:textfile={files['headline.txt']}:"
+        "fontcolor=0x8F1821:fontsize=54:line_spacing=8:"
+        "shadowcolor=0xD1A947:shadowx=3:shadowy=4:x=57:y=141,"
+        "drawbox=x=58:y=375:w=530:h=126:color=0xB41424:t=fill,"
+        "drawbox=x=58:y=375:w=530:h=126:color=0xD6B45C:t=4,"
         f"drawtext=fontfile={serif}:textfile={files['price.txt']}:"
-        "fontcolor=0xF5D98B:fontsize=82:borderw=2:bordercolor=0x1C1A16@0.8:"
-        "shadowcolor=black@0.8:shadowx=2:shadowy=3:x=(w-text_w)/2:y=405,"
-        "drawbox=x=260:y=530:w=560:h=3:color=0xF5D98B:t=fill,"
+        "fontcolor=white:fontsize=53:shadowcolor=black@0.45:shadowx=2:"
+        "shadowy=3:x=(530-text_w)/2+58:y=412,"
+        "drawbox=x=58:y=555:w=530:h=112:color=0xFFFDF6:t=fill,"
+        "drawbox=x=58:y=555:w=530:h=112:color=0xD6B45C:t=3,"
         f"drawtext=fontfile={sans}:textfile={files['daily.txt']}:"
-        "fontcolor=white:fontsize=43:shadowcolor=black@0.9:shadowx=2:"
-        "shadowy=3:x=(w-text_w)/2:y=585,"
+        "fontcolor=0x7F1720:fontsize=36:x=(530-text_w)/2+58:y=591,"
+        "drawbox=x=58:y=690:w=530:h=130:color=0xFFFDF6:t=fill,"
+        "drawbox=x=58:y=690:w=530:h=130:color=0xD6B45C:t=3,"
         f"drawtext=fontfile={sans}:textfile={files['weekend.txt']}:"
-        "fontcolor=white:fontsize=37:shadowcolor=black@0.9:shadowx=2:"
-        "shadowy=3:x=(w-text_w)/2:y=655,"
-        "drawbox=x=205:y=745:w=670:h=2:color=0xF5D98B@0.85:t=fill,"
+        "fontcolor=0x7F1720:fontsize=29:x=(530-text_w)/2+58:y=740,"
+        "drawbox=x=0:y=1080:w=1080:h=270:color=0xA70F1D:t=fill,"
+        "drawbox=x=0:y=1077:w=1080:h=6:color=0xD6B45C:t=fill,"
         f"drawtext=fontfile={sans}:textfile={files['phone.txt']}:"
-        "fontcolor=white:fontsize=24:shadowcolor=black@0.9:shadowx=1:"
-        "shadowy=2:x=(w-text_w)/2:y=800,"
+        "fontcolor=white:fontsize=30:x=(w-text_w)/2:y=1101,"
         f"drawtext=fontfile={sans}:textfile={files['facebook.txt']}:"
-        "fontcolor=white:fontsize=23:shadowcolor=black@0.9:shadowx=1:"
-        "shadowy=2:x=(w-text_w)/2:y=850,"
+        "fontcolor=white:fontsize=29:x=(w-text_w)/2:y=1153,"
         f"drawtext=fontfile={sans}:textfile={files['instagram.txt']}:"
-        "fontcolor=white:fontsize=23:shadowcolor=black@0.9:shadowx=1:"
-        "shadowy=2:x=(w-text_w)/2:y=900,"
+        "fontcolor=white:fontsize=29:x=(w-text_w)/2:y=1205,"
         f"drawtext=fontfile={sans}:textfile={files['youtube.txt']}:"
-        "fontcolor=white:fontsize=23:shadowcolor=black@0.9:shadowx=1:"
-        "shadowy=2:x=(w-text_w)/2:y=950"
+        "fontcolor=white:fontsize=29:x=(w-text_w)/2:y=1257,"
+        "drawbox=x=24:y=24:w=1032:h=1302:color=0xD6B45C:t=5"
     )
     POSTER.parent.mkdir(parents=True, exist_ok=True)
     try:
