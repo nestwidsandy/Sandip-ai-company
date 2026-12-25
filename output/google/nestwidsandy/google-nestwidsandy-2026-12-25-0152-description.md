@@ -4,9 +4,9 @@ Step into **Sienna at Samta Nagar** in Kandivali (East) [1.9]! This highly sough
 
 * **Configuration:** 1.5 BHK [1.9]
 * **Location:** Sienna, Samta Nagar, Kandivali (East), Mumbai [1.9]
-* **Price:** ₹1.80 Cr [1.9]
+* **Price:** [price omitted pending verification] [1.9]
 
-📞 **Call/WhatsApp +91 6357115355** today to schedule a private inspection or to receive the complete floor plan [1.9]!
+📞 **Call/WhatsApp +91 [private contact omitted]** today to schedule a private inspection or to receive the complete floor plan [1.9]!
 
 #MumbaiRealEstate #KandivaliEast #SiennaSamtaNagar #MumbaiProperties #NestWidSandy
 

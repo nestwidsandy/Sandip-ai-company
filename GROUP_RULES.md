@@ -19,4 +19,7 @@ Moderation policy:
 
 Decline message:
 
-> Hello, your post was not approved because free posting is closed in this group. Monthly scheme is Rs. 399 only. You will get 2 approved posts per day, 5 on Saturday, and 5 on Sunday.
+> Hello, your post was not approved because free posting is closed in this group. Monthly scheme is Rs. 399 only. You will get 2 approved posts per day. Saturday and Sunday, 5 approved posts. After payment, your posts will be approved as per this limit. For joining, contact the group administrator privately. Thank you.
+
+Do not store private contact numbers or member personal data in this public repository.
+The tracking CSV is a blank operational template, not member data.

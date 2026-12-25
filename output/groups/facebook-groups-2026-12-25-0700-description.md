@@ -60,7 +60,7 @@ Here are three different **Poster Concepts** (ranging from professional to bold)
     *   ✅ Guaranteed Visibility
 *   **Footer (Call to Action):** 
     *   "Don't let your ads get missed! Join the Monthly Scheme Now."
-    *   **Contact: 9870009060 | 6357115355**
+    *   **Contact: [private contact omitted] | [private contact omitted]**
 
 #### Option 2: The "Bold & Urgent" Concept
 *Best for: Grabbing attention quickly in a crowded Facebook feed.*
@@ -76,7 +76,7 @@ Here are three different **Poster Concepts** (ranging from professional to bold)
     *   🎉 Weekends: 5 Posts/Day
 *   **Footer:** 
     *   **Message us to start posting!**
-    *   **9870009060 | 6357115355**
+    *   **[private contact omitted] | [private contact omitted]**
 
 #### Option 3: The "Community Map" Concept
 *Best for: Creating a sense of local belonging.*
@@ -89,14 +89,14 @@ Here are three different **Poster Concepts** (ranging from professional to bold)
     *   Daily Reach: 2 Posts (Mon-Fri) | 5 Posts (Sat-Sun)
 *   **Footer:** 
     *   **Join the Elite Sellers List Today!**
-    *   **Call/WhatsApp: 9870009060 | 6357115355**
+    *   **Call/WhatsApp: [private contact omitted] | [private contact omitted]**
 
 ---
 
 ### Part 2: The Decline Message
 *Copy and paste this exactly when rejecting free posts.*
 
-Hello, your post was not approved because free posting is closed in this group. Monthly scheme is Rs. 399 only. You will get 2 approved posts per day. Saturday and Sunday, 5 approved posts. After payment, your posts will be approved as per this limit. For joining, contact: 9870009060, 6357115355. Thank you.
+Hello, your post was not approved because free posting is closed in this group. Monthly scheme is Rs. 399 only. You will get 2 approved posts per day. Saturday and Sunday, 5 approved posts. After payment, your posts will be approved as per this limit. For joining, contact: [private contact omitted], [private contact omitted]. Thank you.
 
 ---
 

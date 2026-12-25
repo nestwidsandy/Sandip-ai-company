@@ -55,3 +55,4 @@ These are repository operating requirements, not credentials or permission to by
 - Facebook Page secret names currently defined in the workflow are `SACHHI_FB_PAGE_ID`/`SACHHI_FB_PAGE_TOKEN`, `PRIYANKA_FB_PAGE_ID`/`PRIYANKA_FB_PAGE_TOKEN`, and `SUPREME_FB_PAGE_ID`/`SUPREME_FB_PAGE_TOKEN`.
 - The Facebook photo publisher skips missing secrets and reports their names without printing values. Premium poster approval is a separate repository Actions variable and must remain unset until poster quality is tested.
 - Do not enable publication of a flat/simple poster. If a required platform, free model, credential, or quality gate is unavailable, save a draft and clearly report the limitation.
+- Generated real-estate claims must be treated as unverified drafts until the linked source is reviewed; never publish an unsupported price, project, or contact detail.

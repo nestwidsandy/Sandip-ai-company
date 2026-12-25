@@ -35,7 +35,7 @@ Here is the English poster concept for your Facebook groups, followed by your ex
 🚀 **Get instant reach and maximize your local sales!**
 
 📞 **To Join or Activate Your Subscription, Contact:**
-**9870009060 / 6357115355**
+**[private contact omitted] / [private contact omitted]**
 
 ---
 
@@ -43,4 +43,4 @@ Here is the English poster concept for your Facebook groups, followed by your ex
 
 You can copy and paste this message directly when declining posts from non-paid members:
 
-> Hello, your post was not approved because free posting is closed in this group. Monthly scheme is Rs. 399 only. You will get 2 approved posts per day. Saturday and Sunday, 5 approved posts. After payment, your posts will be approved as per this limit. For joining, contact: 9870009060, 6357115355. Thank you.
+> Hello, your post was not approved because free posting is closed in this group. Monthly scheme is Rs. 399 only. You will get 2 approved posts per day. Saturday and Sunday, 5 approved posts. After payment, your posts will be approved as per this limit. For joining, contact: [private contact omitted], [private contact omitted]. Thank you.

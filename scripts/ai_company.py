@@ -12,6 +12,7 @@ from pathlib import Path
 
 
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
+API_TIMEOUT = 12
 PAGE_MAP = {
     "sachhi-kahaniyan": ("Sachhi Kahaniyan Official", "output/sachhi-kahaniyan"),
     "story-with-priyanka": ("Story with Priyanka", "output/story-with-priyanka"),
@@ -24,7 +25,7 @@ PAGE_MAP = {
 }
 
 
-def gemini_request(key, path, payload=None, timeout=45):
+def gemini_request(key, path, payload=None, timeout=API_TIMEOUT):
     separator = "&" if "?" in path else "?"
     url = f"{API_ROOT}/{path}{separator}key={urllib.parse.quote(key, safe='')}"
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -77,7 +78,10 @@ def discover_image_models(key):
 
 def generate_text(key, prompt):
     last_error = None
-    for model in discover_text_models(key):
+    models = discover_text_models(key)
+    if not models:
+        raise RuntimeError("No discovered Gemini model supports text generation.")
+    for model in models[:1]:
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "tools": [{"google_search": {}}],
@@ -107,7 +111,8 @@ def generate_poster(key, heading, caption, output_path):
         "balanced premium spacing, and no spelling errors. "
         f"English heading: {heading}. Supporting copy: {caption[:500]}"
     )
-    for model in discover_image_models(key):
+    models = discover_image_models(key)
+    for model in models[:1]:
         try:
             if "imagen" in model.lower():
                 payload = {
@@ -189,8 +194,8 @@ def prompts_for_run(now):
             "message: Hello, your post was not approved because free posting is closed "
             "in this group. Monthly scheme is Rs. 399 only. You will get 2 approved "
             "posts per day. Saturday and Sunday, 5 approved posts. After payment, "
-            "your posts will be approved as per this limit. For joining, contact: "
-            "9870009060, 6357115355. Thank you."
+            "your posts will be approved as per this limit. For joining, contact "
+            "the group administrator privately. Thank you."
         ),
     }
 
@@ -302,7 +307,7 @@ def write_fallback_drafts(now):
         description = out / f"{page_key}-{stamp}-description.md"
         description.write_text(
             f"{brand}\n\nDraft pending: Gemini generation unavailable.\n\n"
-            f"{prompts[page_key]}\n",
+            f"Draft status: NOT READY FOR PUBLICATION. Text generation unavailable.\n\n",
             encoding="utf-8",
         )
 
@@ -316,7 +321,6 @@ def write_fallback_drafts(now):
         "Saturday and Sunday, 5 approved posts.\n"
         "After payment, your posts will be approved\n"
         "as per this limit.\n"
-        "For joining, contact: 9870009060, 6357115355\n"
         "Thank you."
     )
     (groups / "decline-message.txt").write_text(message + "\n", encoding="utf-8")
