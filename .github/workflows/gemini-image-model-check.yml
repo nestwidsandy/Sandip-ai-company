@@ -1,0 +1,25 @@
+name: Gemini Image Model Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Discover image-capable Gemini models
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/check_gemini_image_models.py
+      - name: Save sanitized model report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-image-model-check
+          path: output/groups/gemini-image-model-check.json
+          if-no-files-found: warn
+          retention-days: 7
