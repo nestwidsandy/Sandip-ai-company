@@ -31,17 +31,23 @@ def ask(q):
             "generationConfig": config,
         }).encode()
         req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
-        try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                d = json.load(r)
-            return d["candidates"][0]["content"]["parts"][0]["text"].strip()
-        except urllib.error.HTTPError as e:
-            detail = e.read().decode("utf-8", "ignore")[:300]
-            last = "ERROR: HTTP " + str(e.code) + " " + detail
-            print(model, last, flush=True)
-        except Exception as e:
-            last = "ERROR: " + model + " " + str(e)[:180]
-            print(last, flush=True)
+        for attempt in range(3):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    d = json.load(r)
+                return d["candidates"][0]["content"]["parts"][0]["text"].strip()
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode("utf-8", "ignore")[:300]
+                last = "ERROR: HTTP " + str(e.code) + " " + detail
+                if e.code in (429, 500, 502, 503, 504) and attempt < 2:
+                    time.sleep(2 ** attempt)
+                    continue
+                print(model, last, flush=True)
+                break
+            except Exception as e:
+                last = "ERROR: " + model + " " + str(e)[:180]
+                print(last, flush=True)
+                break
     return last
 
 PAGE = """<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'>
