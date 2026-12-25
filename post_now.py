@@ -21,8 +21,13 @@ def fail(message):
 
 
 def request_json(url, payload, headers, timeout=60):
-    data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    data = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers=headers,
+        method="POST" if payload is not None else "GET",
+    )
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
@@ -31,7 +36,7 @@ def request_json(url, payload, headers, timeout=60):
             if error.code in RETRY_STATUSES and attempt < 3:
                 time.sleep(2 ** attempt)
                 continue
-            fail(f"HTTP {error.code}")
+            raise
         except urllib.error.URLError as error:
             fail(f"Network error: {error.reason}")
     fail("Gemini request retries exhausted")
@@ -44,18 +49,42 @@ def create_story(key):
 रचना: शीर्षक "Story with Priyanka", फिर "Part 1", फिर कहानी। हर 2 या 3 पंक्तियों के बाद अकेली डॉट वाली पंक्ति (.) दें।
 कहानी के बाद अलग पंक्ति "Sikh" और फिर "like aur follow jarur kare" लिखें।
 अंतिम भाग में ठीक 30 प्रचलित, प्रसंगानुकूल हैशटैग हों। केवल पोस्ट का पूरा कैप्शन दें, अतिरिक्त टिप्पणी नहीं।"""
-    result = request_json(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-        {"contents": [{"parts": [{"text": prompt}]}]},
-        {"Content-Type": "application/json", "x-goog-api-key": key},
-    )
+    headers = {"Content-Type": "application/json", "x-goog-api-key": key}
     try:
-        caption = result["candidates"][0]["content"]["parts"][0]["text"].strip()
-    except (KeyError, IndexError, TypeError):
-        fail("Gemini returned no story text")
-    if not caption:
-        fail("Gemini returned an empty story")
-    return caption
+        catalog = request_json(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            None,
+            headers,
+        )
+    except urllib.error.HTTPError as error:
+        fail(f"HTTP {error.code}")
+    models = [
+        item.get("name", "")
+        for item in catalog.get("models", [])
+        if "generateContent" in item.get("supportedGenerationMethods", [])
+        and item.get("name")
+    ]
+    models.sort(key=lambda name: ("flash" not in name.lower(), "image" in name.lower(), name))
+    if not models:
+        fail("No Gemini text-generation models are available")
+    for model in models:
+        try:
+            result = request_json(
+                f"https://generativelanguage.googleapis.com/v1beta/{model}:generateContent",
+                {"contents": [{"parts": [{"text": prompt}]}]},
+                headers,
+            )
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                continue
+            fail(f"HTTP {error.code}")
+        try:
+            caption = result["candidates"][0]["content"]["parts"][0]["text"].strip()
+        except (KeyError, IndexError, TypeError):
+            continue
+        if caption:
+            return caption
+    fail("No discovered Gemini model generated story text")
 
 
 def make_poster():
