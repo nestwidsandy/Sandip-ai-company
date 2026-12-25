@@ -23,6 +23,7 @@ PAGES = (
         "title": "Maa, Papa Aur Parivaar",
         "accent": "#e8bd72",
         "prompt": """Write an engaging Hindi maa, papa, and parivar emotional story, Part 1, for Sachi Kahaniyan Official. Start with a compelling hook and end on suspense. Return only the complete Facebook caption.""",
+        "fallback_caption": """माँ की पुरानी अलमारी में नील को एक चिट्ठी मिली। उस पर उसके पिता की लिखावट थी: “जब तुम यह पढ़ोगे, तब तुम्हें हमारे परिवार का सबसे बड़ा सच पता चल चुका होगा।” नील ने काँपते हाथों से अगली पंक्ति पढ़ी—और तभी दरवाज़े पर दस्तक हुई।\n\nPart 1""",
     },
     {
         "name": "Story With Priyanka",
@@ -32,6 +33,7 @@ PAGES = (
         "title": "Dil Se Dil Tak",
         "accent": "#e6a6b5",
         "prompt": """Write a Hindi Dil Se Dil Tak emotional story, Part 1, for Story With Priyanka, with a separate section of simple, safe ghar ke upay. Do not present remedies as medical treatment or guarantees. End the story with suspense. Return only the complete Facebook caption.""",
+        "fallback_caption": """कई दिनों की चुप्पी के बाद, मीरा ने अपने भाई को एक चिट्ठी लिखी। जवाब में सिर्फ़ एक पुरानी तस्वीर आई—और उसके पीछे लिखे नाम ने मीरा को चौंका दिया।\n\nघर का सरल उपाय: रोज़ कुछ मिनट परिवार के साथ बिना किसी व्यवधान के बैठकर बात करें। यह इलाज नहीं, बस एक-दूसरे को सुनने की छोटी आदत है।\n\nPart 1""",
     },
     {
         "name": "Supreme Properties",
@@ -41,6 +43,7 @@ PAGES = (
         "title": "PROPERTY INSIGHTS",
         "accent": "#d8b56d",
         "prompt": """Write a professional English property post for Supreme Properties. Do not write a story or invent a flat, price, location, availability, owner detail, or specific deal. Return only the complete Facebook caption.""",
+        "fallback_caption": """Thinking about your property requirements? Supreme Properties welcomes a professional conversation about your general real estate needs. No specific listings or availability are represented here.\n\nNestWidSandy EST 2004""",
     },
 )
 
@@ -144,11 +147,17 @@ def publish_photo(page_id, token, image_path, caption):
 
 def process_page(page):
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    token = os.environ.get(page["token_secret"], "").strip()
     poster = make_poster(page)
-    caption = ask_ultron(page["prompt"])
+    try:
+        caption = ask_ultron(page["prompt"])
+    except SystemExit as error:
+        if token:
+            raise
+        print(f"CAPTION FALLBACK: {page['name']} | {error}", file=sys.stderr)
+        caption = page["fallback_caption"]
     (OUTPUT / f"{page['slug']}.txt").write_text(caption + "\n", encoding="utf-8")
 
-    token = os.environ.get(page["token_secret"], "").strip()
     if not token:
         print(f"TOKEN MISSING: {page['name']}")
         return "TOKEN MISSING"
