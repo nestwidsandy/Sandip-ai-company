@@ -53,7 +53,14 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-lohit-deva
           pip install -q edge-tts
-          python3 scripts/ai_company.py
+          python3 main.py
+
+      - name: Check Canva poster configuration
+        env:
+          CANVA_ACCESS_TOKEN: ${{ secrets.CANVA_ACCESS_TOKEN }}
+          CANVA_BRAND_TEMPLATE_ID: ${{ secrets.CANVA_BRAND_TEMPLATE_ID }}
+          LIVE_POST: "0"
+        run: python3 canva_poster.py
 
       - name: Report platform credential readiness
         env:
