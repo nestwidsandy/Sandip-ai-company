@@ -103,45 +103,6 @@ def generate_text(key, prompt):
     raise RuntimeError("No discovered Gemini model generated text.") from last_error
 
 
-def generate_poster(key, heading, caption, output_path):
-    prompt = (
-        "Create one premium realistic 1080x1920 poster, not an SVG, flat cartoon, "
-        "or text card. Clean white or cream background, thin gold border, elegant "
-        "corners, large 3D English heading, realistic detailed subject and props, "
-        "balanced premium spacing, and no spelling errors. "
-        f"English heading: {heading}. Supporting copy: {caption[:500]}"
-    )
-    models = discover_image_models(key)
-    for model in models[:1]:
-        try:
-            if "imagen" in model.lower():
-                payload = {
-                    "instances": [{"prompt": prompt}],
-                    "parameters": {"sampleCount": 1, "aspectRatio": "9:16"},
-                }
-                result = gemini_request(key, f"{model}:predict", payload)
-                for prediction in result.get("predictions", []):
-                    encoded = prediction.get("bytesBase64Encoded")
-                    if encoded:
-                        output_path.write_bytes(base64.b64decode(encoded))
-                        return model
-            else:
-                payload = {
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"responseModalities": ["TEXT", "IMAGE"]},
-                }
-                result = gemini_request(key, f"{model}:generateContent", payload)
-                for candidate in result.get("candidates", []):
-                    for part in candidate.get("content", {}).get("parts", []):
-                        inline = part.get("inlineData") or part.get("inline_data")
-                        if inline and inline.get("data"):
-                            output_path.write_bytes(base64.b64decode(inline["data"]))
-                            return model
-        except RuntimeError:
-            continue
-    return None
-
-
 def prompts_for_run(now):
     themes = ["maa-beti", "baap-beti", "pati-patni", "saas-bahu", "dhokha palatwaar", "papa ka karz", "adhuri mohabbat"]
     theme = themes[(now.timetuple().tm_yday + now.hour) % len(themes)]
@@ -364,12 +325,8 @@ def main():
             heading = extract_heading(text, brand)
             description = out / f"{page_key}-{stamp}-description.md"
             description.write_text(text.rstrip() + "\n", encoding="utf-8")
-            poster_status = "not-generated"
+            poster_status = "pending-owner-upload"
             poster = None
-            if page_key not in ("linkedin", "comments"):
-                poster = out / f"{page_key}-{stamp}-poster.png"
-                image_model = generate_poster(key, heading, text, poster)
-                poster_status = "generated" if image_model else "not-generated"
             voice_status = "not-generated"
             if page_key == "sachhi-kahaniyan":
                 voice = out / f"{page_key}-{stamp}-voice-video.mp4"

@@ -4,7 +4,15 @@
 
 - Saved `POSTER_RULES.md`, `GROUP_RULES.md`, and `SYSTEM_RULES.md`.
 - Set the scheduled UTC cron to `30 0,3,6,9,12,15,18,21 * * *`.
-- Replaced the old text-card renderer with runtime Gemini model discovery and an image-generation attempt. No premium image was produced in the test run; no new poster passed review.
+- Stopped all automatic poster generation and text-card replacement. Postings now require an owner-approved attachment.
+- Added the seven owner-attachment poster folders:
+  `output/sachhi-kahaniyan/posters`,
+  `output/story-with-priyanka/posters`,
+  `output/real-estate/nestwidsandy/posters`,
+  `output/google/nestwidsandy/posters`,
+  `output/real-estate/supreme-properties/posters`,
+  `output/linkedin/posters`,
+  `output/groups/posters`.
 - Generated distinct draft descriptions for the requested content streams and generated Hindi voice-video files for Sachhi Kahaniyan. Treat generated real-estate claims as unverified drafts.
 - Added a group decline-message draft and blank member-tracking CSV. No group action was performed.
 - Local Python test suite passed: 8 tests.
@@ -17,7 +25,7 @@
 
 ## Pending
 
-- Generate and visually review premium realistic English posters, including a Rs. 399 group poster. Image-generation reported `not-generated`; existing historical PNGs are not new approvals.
+- Upload approved premium attachments to the matching `posters` folders; no attachment is currently present, so poster status is `Poster pending`.
 - Validate each real-estate claim and public source before any publication.
 - Configure and implement supported publishing for every requested platform. Current run reported missing:
   - Facebook: `SACHHI_FB_PAGE_ID`, `SACHHI_FB_PAGE_TOKEN`, `PRIYANKA_FB_PAGE_ID`, `PRIYANKA_FB_PAGE_TOKEN`, `SUPREME_FB_PAGE_ID`, `SUPREME_FB_PAGE_TOKEN`

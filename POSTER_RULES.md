@@ -1,14 +1,17 @@
 # Poster rules
 
-These are content requirements for future posters; they do not override service rules, privacy requirements, or user approval boundaries.
+Posters are supplied and approved by the repository owner. The system must not create, redraw, crop, edit, add text to, or otherwise alter poster images.
 
-- Use a premium, realistic photographic scene. A flat cartoon, simple SVG-only drawing, or text card is not an acceptable final poster.
-- Prefer a clean white or cream background, thin gold border, elegant corners, premium color palette, readable large 3D heading, and balanced spacing.
-- Use a realistic person or scene with clear faces, clothing, props, and decoration. Keep every important subject and prop visible; avoid clutter and large unused areas.
-- Review every word for spelling and legibility at mobile size. Poster text must be English; Hinglish may be used in a story caption, not on the poster.
-- Show only one brand name on a poster. Never combine brands.
-- Real-estate posters for nestwidsandy and Supreme Properties may use only contact details supplied through private configuration at generation time. Never hardcode private phone numbers in this public repository.
-- Story posters show only the matching story-page name; do not add the nestwidsandy footer.
-- A poster that does not meet the realistic premium style must remain an unpublished draft. Do not enable `PREMIUM_POSTERS_APPROVED` until the image-generation method has been tested and its output visually reviewed.
-- The reference photo was not present in the repository when these rules were recorded. Do not claim a match to it until it is available and reviewed.
-- If the configured Gemini service cannot produce a realistic premium image, do not publish a simple text card or SVG as a substitute. Save the text draft and report that the poster was not generated.
+Save each received image unchanged in its matching folder:
+
+- Sachhi Kahaniyan Official: `output/sachhi-kahaniyan/posters/`
+- Story with Priyanka: `output/story-with-priyanka/posters/`
+- nestwidsandy: `output/real-estate/nestwidsandy/posters/`
+- Google page: `output/google/nestwidsandy/posters/`
+- Supreme Properties: `output/real-estate/supreme-properties/posters/`
+- LinkedIn: `output/linkedin/posters/`
+- Rs. 399 group scheme: `output/groups/posters/`
+
+Match a received poster to its page using its filename and visible brand. Never mix brands. Connect the unchanged image to that page's matching description, story, or topic. If no attachment is present or its destination is unclear, leave the poster pending and ask the owner to upload it through the repository's matching folder.
+
+Never generate a cartoon, drawing, text card, replacement poster, or edited version. Do not publish any poster that was not supplied and approved by the owner. Do not store private contact numbers in repository source or text files.
