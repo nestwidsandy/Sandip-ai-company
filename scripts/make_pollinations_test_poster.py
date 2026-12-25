@@ -10,15 +10,16 @@ OUT = Path("output/groups")
 BACKGROUND = OUT / ".rs399-pollinations-background"
 POSTER = OUT / "posters/rs399-test-poster.jpg"
 PROMPT = (
-    "Premium commercial lifestyle photograph, portrait 4:5. A HAPPY INDIAN FAMILY "
-    "OF FOUR is the main subject on the RIGHT HALF: mother, father, school-age son "
-    "and daughter, all four faces fully visible, smiling warmly at camera, parents "
-    "clearly holding a single silver house key together at chest height, key fully "
-    "visible. Modern Mumbai apartment tower clearly behind family, daylight, vivid "
-    "natural colors, high-resolution DSLR photograph, polished luxury real-estate "
-    "campaign. Place all family members between image x=55 percent and x=98 percent; "
-    "leave left half clear. No people cut off, no partial bodies, no text, no writing, "
-    "no signage, no logo, no watermark, no illustration, no cartoon."
+    "Wide group portrait, premium commercial lifestyle DSLR photograph, portrait 4:5. "
+    "Exactly four happy Indian family members standing close together in one row on "
+    "the RIGHT side: one father, one mother, one school-age boy and one school-age "
+    "girl. Show all FOUR complete faces and upper bodies, do not crop anyone. Both "
+    "parents are holding one large shiny silver house key together in front of their "
+    "chests; the key and keyring are prominently visible in the foreground. Bright "
+    "daylight, joyful expressions, elegant modern Mumbai residential high-rise clearly "
+    "behind them. Leave the LEFT half empty and light cream colored for text. Premium "
+    "real-estate campaign photograph, clear natural colors, no text, no letters, no "
+    "signs, no logos, no watermark, no cartoon, no illustration."
 )
 
 
