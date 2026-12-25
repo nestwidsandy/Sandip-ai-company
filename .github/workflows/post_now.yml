@@ -19,8 +19,8 @@ jobs:
       - name: Generate and publish post
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          FACEBOOK_PAGE_TOKEN: ${{ secrets.FACEBOOK_PAGE_TOKEN }}
-          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_TOKEN: ${{ secrets.SACHHI_FB_PAGE_TOKEN }}
+          FACEBOOK_PAGE_ID: ${{ secrets.SACHHI_FB_PAGE_ID }}
         run: python3 post_now.py
       - name: Save story and poster
         if: always()
