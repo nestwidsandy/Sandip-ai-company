@@ -10,15 +10,15 @@ OUT = Path("output/groups")
 BACKGROUND = OUT / ".rs399-pollinations-background"
 POSTER = OUT / "posters/rs399-test-poster.jpg"
 PROMPT = (
-    "Photorealistic premium editorial portrait photograph. On the RIGHT side only: "
-    "a joyful, stylish Indian family of four, parents with two children, smiling "
-    "naturally while holding new house keys together, shown waist-up with clear "
-    "faces and hands. Behind them, an elegant modern Mumbai residential tower, "
-    "recognizable contemporary Indian city architecture, bright warm daylight. "
-    "Keep the LEFT 60 percent as a clean, empty, warm ivory cream wall with subtle "
-    "natural texture for later typesetting. Balanced luxurious composition, realistic "
-    "camera photograph, crisp faces and keys. No text, no lettering, no symbols, "
-    "no signs, no logo, no watermark, no cartoon, no illustration."
+    "Premium commercial lifestyle photograph, portrait 4:5. A HAPPY INDIAN FAMILY "
+    "OF FOUR is the main subject on the RIGHT HALF: mother, father, school-age son "
+    "and daughter, all four faces fully visible, smiling warmly at camera, parents "
+    "clearly holding a single silver house key together at chest height, key fully "
+    "visible. Modern Mumbai apartment tower clearly behind family, daylight, vivid "
+    "natural colors, high-resolution DSLR photograph, polished luxury real-estate "
+    "campaign. Place all family members between image x=55 percent and x=98 percent; "
+    "leave left half clear. No people cut off, no partial bodies, no text, no writing, "
+    "no signage, no logo, no watermark, no illustration, no cartoon."
 )
 
 
@@ -56,7 +56,8 @@ def compose_poster():
     text_dir = OUT / ".rs399-text"
     text_dir.mkdir(parents=True, exist_ok=True)
     lines = {
-        "headline.txt": "Monthly Posting\nScheme",
+        "headline-one.txt": "Monthly Posting",
+        "headline-two.txt": "Scheme",
         "price.txt": "Rs. 399 Only",
         "daily.txt": "2 Posts Per Day",
         "weekend.txt": "Saturday-Sunday 5 Posts",
@@ -77,25 +78,26 @@ def compose_poster():
         "crop=1080:1350,"
         "crop=1080:1080:0:0,"
         "pad=1080:1350:0:0:color=0xFFF9EA,"
-        "drawbox=x=0:y=0:w=660:h=1080:color=0xFFF9EA:t=fill,"
-        f"drawtext=fontfile={serif}:textfile={files['headline.txt']}:"
-        "fontcolor=0xD1A947:fontsize=56:line_spacing=8:x=61:y=145,"
-        f"drawtext=fontfile={serif}:textfile={files['headline.txt']}:"
-        "fontcolor=0x8F1821:fontsize=54:line_spacing=8:"
-        "shadowcolor=0xD1A947:shadowx=3:shadowy=4:x=57:y=141,"
-        "drawbox=x=58:y=375:w=530:h=126:color=0xB41424:t=fill,"
-        "drawbox=x=58:y=375:w=530:h=126:color=0xD6B45C:t=4,"
+        "drawbox=x=0:y=0:w=590:h=1080:color=0xFFF9EA:t=fill,"
+        f"drawtext=fontfile={serif}:textfile={files['headline-one.txt']}:"
+        "fontcolor=0x8F1821:fontsize=48:shadowcolor=0xD1A947:shadowx=3:"
+        "shadowy=4:x=42:y=150,"
+        f"drawtext=fontfile={serif}:textfile={files['headline-two.txt']}:"
+        "fontcolor=0x8F1821:fontsize=58:shadowcolor=0xD1A947:shadowx=3:"
+        "shadowy=4:x=42:y=218,"
+        "drawbox=x=40:y=370:w=510:h=126:color=0xB41424:t=fill,"
+        "drawbox=x=40:y=370:w=510:h=126:color=0xD6B45C:t=4,"
         f"drawtext=fontfile={serif}:textfile={files['price.txt']}:"
         "fontcolor=white:fontsize=53:shadowcolor=black@0.45:shadowx=2:"
-        "shadowy=3:x=(530-text_w)/2+58:y=412,"
-        "drawbox=x=58:y=555:w=530:h=112:color=0xFFFDF6:t=fill,"
-        "drawbox=x=58:y=555:w=530:h=112:color=0xD6B45C:t=3,"
+        "shadowy=3:x=(510-text_w)/2+40:y=407,"
+        "drawbox=x=40:y=550:w=510:h=112:color=0xFFFDF6:t=fill,"
+        "drawbox=x=40:y=550:w=510:h=112:color=0xD6B45C:t=3,"
         f"drawtext=fontfile={sans}:textfile={files['daily.txt']}:"
-        "fontcolor=0x7F1720:fontsize=36:x=(530-text_w)/2+58:y=591,"
-        "drawbox=x=58:y=690:w=530:h=130:color=0xFFFDF6:t=fill,"
-        "drawbox=x=58:y=690:w=530:h=130:color=0xD6B45C:t=3,"
+        "fontcolor=0x7F1720:fontsize=34:x=(510-text_w)/2+40:y=589,"
+        "drawbox=x=40:y=690:w=510:h=130:color=0xFFFDF6:t=fill,"
+        "drawbox=x=40:y=690:w=510:h=130:color=0xD6B45C:t=3,"
         f"drawtext=fontfile={sans}:textfile={files['weekend.txt']}:"
-        "fontcolor=0x7F1720:fontsize=29:x=(530-text_w)/2+58:y=740,"
+        "fontcolor=0x7F1720:fontsize=27:x=(510-text_w)/2+40:y=742,"
         "drawbox=x=0:y=1080:w=1080:h=270:color=0xA70F1D:t=fill,"
         "drawbox=x=0:y=1077:w=1080:h=6:color=0xD6B45C:t=fill,"
         f"drawtext=fontfile={sans}:textfile={files['phone.txt']}:"
