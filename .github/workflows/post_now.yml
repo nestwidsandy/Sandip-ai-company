@@ -9,7 +9,7 @@ permissions:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,17 +17,22 @@ jobs:
           python-version: "3.12"
       - name: Install Pillow
         run: python -m pip install pillow
-      - name: Create post now
+      - name: Create and publish page-specific posts
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          FACEBOOK_PAGE_TOKEN: ${{ secrets.SACHHI_FB_PAGE_TOKEN }}
-          FACEBOOK_PAGE_ID: ${{ secrets.SACHHI_FB_PAGE_ID }}
+          SACHHI_FB_PAGE_TOKEN: ${{ secrets.SACHHI_FB_PAGE_TOKEN }}
+          SACHHI_FB_PAGE_ID: ${{ secrets.SACHHI_FB_PAGE_ID }}
+          PRIYANKA_FB_PAGE_TOKEN: ${{ secrets.PRIYANKA_FB_PAGE_TOKEN }}
+          PRIYANKA_FB_PAGE_ID: ${{ secrets.PRIYANKA_FB_PAGE_ID }}
+          SUPREME_FB_PAGE_TOKEN: ${{ secrets.SUPREME_FB_PAGE_TOKEN }}
+          SUPREME_FB_PAGE_ID: ${{ secrets.SUPREME_FB_PAGE_ID }}
         run: python post_now.py
       - name: Save post files
         if: always()
         run: |
+          mkdir -p output
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add output/post_now.txt output/post_now.png
-          git diff --cached --quiet || git commit -m "Create post now"
+          git add output || true
+          git diff --cached --quiet || git commit -m "Save Post Now outputs"
           git push
