@@ -44,3 +44,8 @@
 2. Verify a free image model is available for the existing Gemini key. Generate and visually inspect every poster; do not publish drafts with missing or rejected posters.
 3. Check all real-estate facts against the cited source and configure an authorized publishing integration for each platform.
 4. Run `Sandip AI Company` manually with `part=all`; confirm output inventory, credential report, image quality, and any post IDs before calling anything live.
+
+## 2026-12-25 12:20 IST batch
+- Schedule: every 3 hours, 8/day each: Sachhi Kahaniyan 8, Story with Priyanka 8 (4+4), nestwidsandy 8, Google 8, Supreme 8, LinkedIn 8.
+- Groups: Rs399 message, 2/day, Sat 5, Sun 5.
+- Poster: PENDING owner attachment. Live posting: PENDING live tokens/access. Drafts only, not live.
