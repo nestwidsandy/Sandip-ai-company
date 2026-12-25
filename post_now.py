@@ -73,6 +73,9 @@ def ask_ultron(prompt):
                 if e.code != 503:
                     break
                 time.sleep(5)
+            except (urllib.error.URLError, TimeoutError):
+                print("ERROR", model, "network")
+                break
     raise SystemExit("FAILED: Ultron did not reply")
 
 
@@ -141,9 +144,9 @@ def publish_photo(page_id, token, image_path, caption):
 
 def process_page(page):
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    poster = make_poster(page)
     caption = ask_ultron(page["prompt"])
     (OUTPUT / f"{page['slug']}.txt").write_text(caption + "\n", encoding="utf-8")
-    poster = make_poster(page)
 
     token = os.environ.get(page["token_secret"], "").strip()
     if not token:
