@@ -1,4 +1,4 @@
-import os, json, urllib.request, urllib.parse, datetime, textwrap
+import os, json, urllib.request, urllib.parse, urllib.error, datetime, textwrap
 
 topic = os.getenv("TOPIC") or "emotional mother-daughter story, betrayal and revenge, revenge at the end"
 key = os.getenv("GEMINI_API_KEY", "")
@@ -38,15 +38,25 @@ models = [
     for model in available_models
     if "generateContent" in model.get("supportedGenerationMethods", [])
 ]
-models.sort(key=lambda name: ("flash" not in name.lower(), "image" in name.lower(), name))
+models.sort(key=lambda name: ("gemini-2.5-flash" not in name.lower(), "flash" not in name.lower(), "image" in name.lower(), name))
 if not models:
     raise SystemExit("No available Gemini model supports text generation")
 
-url = "https://generativelanguage.googleapis.com/v1beta/" + models[0] + ":generateContent?key=" + api_key
 data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
-req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-with urllib.request.urlopen(req, timeout=60) as response:
-    result = json.loads(response.read())
+result = None
+for model in models[:5]:
+    url = "https://generativelanguage.googleapis.com/v1beta/" + model + ":generateContent?key=" + api_key
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as response:
+            result = json.loads(response.read())
+        break
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise SystemExit(f"Gemini API request failed with HTTP {error.code}") from error
+
+if result is None:
+    raise SystemExit("No discovered Gemini text model is currently available")
 
 try:
     text = result["candidates"][0]["content"]["parts"][0]["text"].strip()
