@@ -97,10 +97,15 @@ def _choose_model(key):
         and "flash" in model.get("name", "").lower()
         and not any(word in model.get("name", "").lower() for word in ("image", "audio", "tts"))
     ]
-    usable.sort(key=lambda name: ("2.5-flash" not in name.lower(), name))
+    def model_priority(name):
+        version = re.search(r"gemini-(\d+(?:\.\d+)*)", name.lower())
+        parts = tuple(int(part) for part in version.group(1).split(".")) if version else ()
+        return ("latest" not in name.lower(), tuple(-part for part in parts), name)
+
+    usable.sort(key=model_priority)
     if not usable:
         raise RuntimeError("No available Gemini Flash text model was found")
-    return usable[0]
+    return usable
 
 
 def _prompt(topic):
@@ -124,7 +129,6 @@ The story must be original, long, emotional, written in Hindi and in third perso
 
 def _generate_content(topic):
     key = _gemini_key()
-    model = _choose_model(key)
     payload = {
         "contents": [{"parts": [{"text": _prompt(topic)}]}],
         "generationConfig": {
@@ -134,12 +138,21 @@ def _generate_content(topic):
         },
     }
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    _, _, body = _request(
-        f"{API_ROOT}/{model}:generateContent",
-        data=data,
-        headers={"Content-Type": "application/json", "x-goog-api-key": key},
-        method="POST",
-    )
+    body = None
+    for model in _choose_model(key):
+        try:
+            _, _, body = _request(
+                f"{API_ROOT}/{model}:generateContent",
+                data=data,
+                headers={"Content-Type": "application/json", "x-goog-api-key": key},
+                method="POST",
+            )
+            break
+        except PlatformError as error:
+            if str(error) != "HTTP 404":
+                raise
+    if body is None:
+        raise RuntimeError("No discovered Gemini Flash model accepted content generation")
     response = _json_response(body, "Gemini")
     try:
         text = response["candidates"][0]["content"]["parts"][0]["text"]
