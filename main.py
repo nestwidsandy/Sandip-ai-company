@@ -47,13 +47,20 @@ result = None
 for model in models[:5]:
     url = "https://generativelanguage.googleapis.com/v1beta/" + model + ":generateContent?key=" + api_key
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    print(f"Trying Gemini model: {model}")
     try:
         with urllib.request.urlopen(req, timeout=60) as response:
             result = json.loads(response.read())
         break
     except urllib.error.HTTPError as error:
         if error.code != 404:
-            raise SystemExit(f"Gemini API request failed with HTTP {error.code}") from error
+            try:
+                details = json.loads(error.read()).get("error", {}).get("message", "")
+            except (json.JSONDecodeError, AttributeError):
+                details = ""
+            details = details.replace(key, "[REDACTED]")
+            message = f": {details}" if details else ""
+            raise SystemExit(f"Gemini API request failed with HTTP {error.code}{message}") from error
 
 if result is None:
     raise SystemExit("No discovered Gemini text model is currently available")
