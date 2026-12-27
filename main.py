@@ -1,8 +1,51 @@
-#!/usr/bin/env python3
-"""Run the existing AI Company draft generator."""
+import os, json, urllib.request, datetime, textwrap
 
-from scripts.ai_company import main
+topic = os.getenv("TOPIC") or "emotional mother-daughter story, betrayal and revenge, revenge at the end"
+key = os.getenv("GEMINI_API_KEY", "")
 
+prompt = f"""
+You are the CEO. You have 4 agents under you. Do the work of all 4 together.
+1. Instagram Agent: first line with a shock, controversy in the middle, comment question at the end, 30 hashtags
+2. YouTube Agent: title, description, tags
+3. Poster Agent: English professional poster heading, big and clean text
+4. Editor Agent: story in Part 1 and Part 2, correct spelling, gap between lines so it does not stick on Facebook, moral, like and follow please
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+Topic: {topic}
+Write the story in Hindi. Long, emotional, with a twist. Write in third person, do not use main/maine.
+
+Give the output in exactly this format, do not change the markers:
+===INSTAGRAM===
+instagram post here
+===YOUTUBE===
+title description tags here
+===POSTER===
+only the poster heading here, in 2 lines
+===STORY===
+Part 1, Part 2, moral, 30 hashtags here
+===END===
+"""
+
+if not key:
+    raise SystemExit("GEMINI_API_KEY is not in secrets")
+
+url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + key
+data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
+req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+with urllib.request.urlopen(req, timeout=60) as response:
+    result = json.loads(response.read())
+
+try:
+    text = result["candidates"][0]["content"]["parts"][0]["text"].strip()
+except (KeyError, IndexError, TypeError) as error:
+    raise SystemExit("Gemini response did not contain generated text") from error
+
+if not text:
+    raise SystemExit("Gemini returned empty generated content")
+
+os.makedirs("output", exist_ok=True)
+filename = datetime.datetime.now(datetime.timezone.utc).strftime("daily-content-%Y%m%d-%H%M%S.txt")
+output_path = os.path.join("output", filename)
+with open(output_path, "w", encoding="utf-8") as output_file:
+    output_file.write(text + "\n")
+
+print(f"Generated content saved to {output_path}")
