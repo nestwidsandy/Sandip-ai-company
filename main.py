@@ -37,8 +37,9 @@ models = [
     model["name"]
     for model in available_models
     if "generateContent" in model.get("supportedGenerationMethods", [])
+    and not any(kind in model["name"].lower() for kind in ("image", "audio", "tts"))
 ]
-models.sort(key=lambda name: ("gemini-2.5-flash" not in name.lower(), "flash" not in name.lower(), "image" in name.lower(), name))
+models.sort(key=lambda name: ("gemini-2.5-flash" not in name.lower(), "flash" not in name.lower(), name))
 if not models:
     raise SystemExit("No available Gemini model supports text generation")
 
@@ -53,14 +54,17 @@ for model in models[:5]:
             result = json.loads(response.read())
         break
     except urllib.error.HTTPError as error:
-        if error.code != 404:
-            try:
-                details = json.loads(error.read()).get("error", {}).get("message", "")
-            except (json.JSONDecodeError, AttributeError):
-                details = ""
-            details = details.replace(key, "[REDACTED]")
-            message = f": {details}" if details else ""
-            raise SystemExit(f"Gemini API request failed with HTTP {error.code}{message}") from error
+        try:
+            details = json.loads(error.read()).get("error", {}).get("message", "")
+        except (json.JSONDecodeError, AttributeError):
+            details = ""
+        if error.code == 404 or (
+            error.code == 400 and "response modalities" in details.lower()
+        ):
+            continue
+        details = details.replace(key, "[REDACTED]")
+        message = f": {details}" if details else ""
+        raise SystemExit(f"Gemini API request failed with HTTP {error.code}{message}") from error
 
 if result is None:
     raise SystemExit("No discovered Gemini text model is currently available")
