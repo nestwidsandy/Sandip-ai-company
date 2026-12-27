@@ -139,7 +139,7 @@ def _generate_content(topic):
     }
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     body = None
-    for model in _choose_model(key):
+    for model in _choose_model(key)[:3]:
         for attempt in range(3):
             try:
                 _, _, body = _request(
@@ -147,14 +147,14 @@ def _generate_content(topic):
                     data=data,
                     headers={"Content-Type": "application/json", "x-goog-api-key": key},
                     method="POST",
-                    timeout=300,
+                    timeout=180,
                 )
                 break
             except PlatformError as error:
                 if str(error) == "HTTP 503" and attempt < 2:
                     time.sleep(5)
                     continue
-                if str(error) not in ("HTTP 404", "HTTP 503"):
+                if str(error) not in ("HTTP 404", "HTTP 503", "connection failed"):
                     raise
                 break
         if body is not None:
