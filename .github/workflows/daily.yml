@@ -17,26 +17,65 @@ permissions:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: daily-story-auto-all
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
-      - name: Install Pillow
-        run: python -m pip install pillow
+      - name: Install poster and video tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          python -m pip install pillow
 
-      - name: Generate content
+      - name: Generate all platform content and assets
+        id: generate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TOPIC: ${{ inputs.topic }}
-        run: python main.py
+        run: python auto_all.py generate
 
-      - name: Commit and push output
+      - name: Publish poster asset for platform APIs
+        env:
+          OUTPUT_DIR: ${{ steps.generate.outputs.output_dir }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add output/
+          git add "$OUTPUT_DIR"
           git diff --cached --quiet || git commit -m "Save daily generated content"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
+
+      - name: Publish configured platforms
+        id: publish
+        env:
+          SACHHI_FB_PAGE_ID: ${{ secrets.SACHHI_FB_PAGE_ID }}
+          SACHHI_FB_PAGE_TOKEN: ${{ secrets.SACHHI_FB_PAGE_TOKEN }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_ORGANIZATION_ID: ${{ secrets.LINKEDIN_ORGANIZATION_ID }}
+          GOOGLE_ACCESS_TOKEN: ${{ secrets.GOOGLE_ACCESS_TOKEN }}
+          GOOGLE_LOCATION_ID: ${{ secrets.GOOGLE_LOCATION_ID }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: python auto_all.py publish --run-dir "${{ steps.generate.outputs.output_dir }}"
+
+      - name: Save publishing results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add output/ || true
+          git diff --cached --quiet || git commit -m "Save daily publishing results"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
