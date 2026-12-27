@@ -134,7 +134,7 @@ def _generate_content(topic):
         "generationConfig": {
             "responseMimeType": "application/json",
             "temperature": 0.9,
-            "maxOutputTokens": 12000,
+            "maxOutputTokens": 8192,
         },
     }
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -147,6 +147,7 @@ def _generate_content(topic):
                     data=data,
                     headers={"Content-Type": "application/json", "x-goog-api-key": key},
                     method="POST",
+                    timeout=300,
                 )
                 break
             except PlatformError as error:
