@@ -1,4 +1,4 @@
-import os, json, urllib.request, datetime, textwrap
+import os, json, urllib.request, urllib.parse, datetime, textwrap
 
 topic = os.getenv("TOPIC") or "emotional mother-daughter story, betrayal and revenge, revenge at the end"
 key = os.getenv("GEMINI_API_KEY", "")
@@ -28,7 +28,21 @@ Part 1, Part 2, moral, 30 hashtags here
 if not key:
     raise SystemExit("GEMINI_API_KEY is not in secrets")
 
-url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + key
+api_key = urllib.parse.quote(key, safe="")
+models_url = "https://generativelanguage.googleapis.com/v1beta/models?key=" + api_key
+with urllib.request.urlopen(models_url, timeout=60) as response:
+    available_models = json.loads(response.read()).get("models", [])
+
+models = [
+    model["name"]
+    for model in available_models
+    if "generateContent" in model.get("supportedGenerationMethods", [])
+]
+models.sort(key=lambda name: ("flash" not in name.lower(), "image" in name.lower(), name))
+if not models:
+    raise SystemExit("No available Gemini model supports text generation")
+
+url = "https://generativelanguage.googleapis.com/v1beta/" + models[0] + ":generateContent?key=" + api_key
 data = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode()
 req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
 with urllib.request.urlopen(req, timeout=60) as response:
