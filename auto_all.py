@@ -140,17 +140,24 @@ def _generate_content(topic):
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     body = None
     for model in _choose_model(key):
-        try:
-            _, _, body = _request(
-                f"{API_ROOT}/{model}:generateContent",
-                data=data,
-                headers={"Content-Type": "application/json", "x-goog-api-key": key},
-                method="POST",
-            )
+        for attempt in range(3):
+            try:
+                _, _, body = _request(
+                    f"{API_ROOT}/{model}:generateContent",
+                    data=data,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": key},
+                    method="POST",
+                )
+                break
+            except PlatformError as error:
+                if str(error) == "HTTP 503" and attempt < 2:
+                    time.sleep(5)
+                    continue
+                if str(error) not in ("HTTP 404", "HTTP 503"):
+                    raise
+                break
+        if body is not None:
             break
-        except PlatformError as error:
-            if str(error) != "HTTP 404":
-                raise
     if body is None:
         raise RuntimeError("No discovered Gemini Flash model accepted content generation")
     response = _json_response(body, "Gemini")
