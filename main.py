@@ -14,7 +14,7 @@ def _key_dhundho():
     return os.getenv("GROQ_API_KEY", "").strip()
 
 GROQ_API_KEY = _key_dhundho()
-GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
 
 FB_PAGE_ID = (os.getenv("FB_PAGE_ID") or os.getenv("FACEBOOK_PAGE_ID") or "").strip()
 FB_PAGE_TOKEN = (os.getenv("FB_PAGE_TOKEN") or os.getenv("FACEBOOK_PAGE_TOKEN") or "").strip()
@@ -95,11 +95,11 @@ Sirf JSON do, aur kuch nahi. Isi format me:
                     {"role": "user", "content": prompt},
                 ],
                 "temperature": 0.7,
-                "max_tokens": 6000,
-                "response_format": {"type": "json_object"},
+                "max_tokens": 4000,
             },
             timeout=120,
         )
+        print(jawab.status_code, jawab.text[:1000])
         jawab.raise_for_status()
         raw_text = jawab.json()["choices"][0]["message"]["content"].strip()
         text = re.sub(r"^```(?:json)?|```$", "", raw_text, flags=re.MULTILINE).strip()
