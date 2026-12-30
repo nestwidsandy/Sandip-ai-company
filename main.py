@@ -14,7 +14,7 @@ def _key_dhundho():
     return os.getenv("GROQ_API_KEY", "").strip()
 
 GROQ_API_KEY = _key_dhundho()
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
 
 FB_PAGE_ID = (os.getenv("FB_PAGE_ID") or os.getenv("FACEBOOK_PAGE_ID") or "").strip()
 FB_PAGE_TOKEN = (os.getenv("FB_PAGE_TOKEN") or os.getenv("FACEBOOK_PAGE_TOKEN") or "").strip()
