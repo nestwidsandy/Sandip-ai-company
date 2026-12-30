@@ -1,6 +1,5 @@
 import os
 import re
-import pathlib
 import json
 import time
 import textwrap
@@ -12,27 +11,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 # ================= SETUP =================
 def _key_dhundho():
-    key = os.getenv("GROQ_API_KEY", "").strip()
-    if key:
-        print("Key secret me mil gayi")
-        return key
-    for file in pathlib.Path(".").rglob("*"):
-        if ".git" in file.parts or not file.is_file():
-            continue
-        if file.suffix.lower() in {".jpg", ".jpeg", ".png", ".zip", ".pyc"}:
-            continue
-        try:
-            if file.stat().st_size > 1000000:
-                continue
-            text = file.read_text(encoding="utf-8", errors="ignore")
-        except Exception:
-            continue
-        mila = re.search(r"gsk_[A-Za-z0-9_\-]{20,}", text)
-        if mila:
-            print("Key mil gayi, file:", file)
-            return mila.group(0)
-    print("Key kahi nahi mili")
-    return ""
+    return os.getenv("GROQ_API_KEY", "").strip()
 
 GROQ_API_KEY = _key_dhundho()
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
