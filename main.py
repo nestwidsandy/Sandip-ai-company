@@ -81,35 +81,49 @@ Sirf JSON do, aur kuch nahi. Isi format me:
 }}
 """
 
-    jawab = requests.post(
-        "https://api.groq.com/openai/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {GROQ_API_KEY}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": GROQ_MODEL,
-            "messages": [
-                {"role": "system", "content": "Tum sirf valid JSON dete ho."},
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.9,
-            "max_tokens": 3000,
-        },
-        timeout=120,
-    )
-    jawab.raise_for_status()
-    text = jawab.json()["choices"][0]["message"]["content"].strip()
-    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.MULTILINE).strip()
+    for koshish in range(1, 6):
+        jawab = requests.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {GROQ_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": GROQ_MODEL,
+                "messages": [
+                    {"role": "system", "content": "Tum sirf valid JSON dete ho."},
+                    {"role": "user", "content": prompt},
+                ],
+                "temperature": 0.7,
+                "max_tokens": 6000,
+                "response_format": {"type": "json_object"},
+            },
+            timeout=120,
+        )
+        jawab.raise_for_status()
+        raw_text = jawab.json()["choices"][0]["message"]["content"].strip()
+        text = re.sub(r"^```(?:json)?|```$", "", raw_text, flags=re.MULTILINE).strip()
 
-    try:
-        data = json.loads(text)
-    except json.JSONDecodeError:
-        shuru = text.find("{")
-        khatam = text.rfind("}")
-        if shuru == -1 or khatam == -1:
-            raise SystemExit("ERROR: Groq ne sahi JSON nahi diya. Ek baar phir Run karo.")
-        data = json.loads(text[shuru:khatam + 1])
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            try:
+                shuru = text.find("{")
+                khatam = text.rfind("}")
+                if shuru != -1 and khatam != -1:
+                    data = json.loads(text[shuru:khatam + 1])
+                else:
+                    raise json.JSONDecodeError("No JSON object found", text, 0)
+            except json.JSONDecodeError:
+                data = None
+
+        if not isinstance(data, dict):
+            print(raw_text[:500])
+            if koshish == 5:
+                raise SystemExit("ERROR: Groq ne 5 koshishon me sahi JSON nahi diya.")
+            time.sleep(5)
+            continue
+        break
 
     data.setdefault("title_en", "A Heart Touching Story")
     data.setdefault("image_prompt", "emotional Indian family at home, cinematic light")
